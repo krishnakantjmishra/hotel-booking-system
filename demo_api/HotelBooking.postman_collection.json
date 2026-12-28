@@ -1,0 +1,1878 @@
+{
+ "info": {
+  "name": "Hotel Booking | Django and FastAPI",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+  "description": "Choose an individual request. Writes require explicit opt-in. Use local environment values for IDs and private credentials."
+ },
+ "variable": [
+  {
+   "key": "api",
+   "value": "https://hotel-booking-api-8ehi.onrender.com"
+  },
+  {
+   "key": "fast",
+   "value": "https://hotel-booking-availability.onrender.com"
+  }
+ ],
+ "item": [
+  {
+   "name": "Staff session",
+   "item": [
+    {
+     "name": "POST /api/v1/auth/token/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/api/v1/auth/token/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+         "if (pm.response.code === 200) { pm.variables.set(\"access\",pm.response.json().access); pm.variables.set(\"refresh\",pm.response.json().refresh); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /api/v1/auth/token/refresh/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/api/v1/auth/token/refresh/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"refresh\": \"{{refresh}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+         "if (pm.response.code === 200) { pm.variables.set(\"access\",pm.response.json().access); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /api/v1/auth/profile/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/api/v1/auth/profile/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PUT /api/v1/auth/profile/",
+     "request": {
+      "method": "PUT",
+      "url": "{{api}}/api/v1/auth/profile/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"full_name\": \"{{full_name}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Public catalogue",
+   "item": [
+    {
+     "name": "GET /api/v1/hotels/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/api/v1/hotels/",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /api/v1/hotels/{{hotel}}/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/api/v1/hotels/{{hotel}}/",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /api/v1/hotels/{{hotel}}/rooms/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/api/v1/hotels/{{hotel}}/rooms/",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /api/v1/hotels/rooms/{{room}}/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/api/v1/hotels/rooms/{{room}}/",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /api/v1/hotels/{{hotel}}/images/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/api/v1/hotels/{{hotel}}/images/",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /api/v1/hotels/rooms/{{room}}/images/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/api/v1/hotels/rooms/{{room}}/images/",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Admin hotels",
+   "item": [
+    {
+     "name": "GET /admin-api/hotels/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/hotels/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /admin-api/hotels/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/admin-api/hotels/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Demo Palm Lodge\",\n  \"city\": \"Goa\",\n  \"address\": \"Demo Lane, Goa\",\n  \"rating\": 4.5,\n  \"price_min\": 4000\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) { pm.variables.set(\"hotel\",pm.response.json().id); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /admin-api/hotels/{{hotel}}/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/hotels/{{hotel}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PUT /admin-api/hotels/{{hotel}}/",
+     "request": {
+      "method": "PUT",
+      "url": "{{api}}/admin-api/hotels/{{hotel}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Demo Palm Lodge\",\n  \"city\": \"Goa\",\n  \"address\": \"Demo Lane, Goa\",\n  \"rating\": 4.5,\n  \"price_min\": 4000\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PATCH /admin-api/hotels/{{hotel}}/",
+     "request": {
+      "method": "PATCH",
+      "url": "{{api}}/admin-api/hotels/{{hotel}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"description\": \"Demo listing\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /admin-api/hotels/{{hotel}}/",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/admin-api/hotels/{{hotel}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /admin-api/hotels/{{hotel}}/images/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/hotels/{{hotel}}/images/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /admin-api/hotels/{{hotel}}/images/upload/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/admin-api/hotels/{{hotel}}/images/upload/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "image",
+         "type": "file",
+         "src": []
+        },
+        {
+         "key": "alt_text",
+         "type": "text",
+         "value": "Demo room or property photo"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) { pm.variables.set(\"image\",pm.response.json().id); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /admin-api/hotels/{{hotel}}/images/{{image}}/",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/admin-api/hotels/{{hotel}}/images/{{image}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Admin rooms",
+   "item": [
+    {
+     "name": "GET /admin-api/rooms/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/rooms/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /admin-api/rooms/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/admin-api/rooms/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"hotel\": \"{{hotel}}\",\n  \"room_name\": \"Garden King\",\n  \"room_type\": \"deluxe\",\n  \"price_per_night\": 4000,\n  \"total_rooms\": 5,\n  \"available_rooms\": 5,\n  \"max_guests\": 3\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) { pm.variables.set(\"room\",pm.response.json().id); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /admin-api/rooms/{{room}}/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/rooms/{{room}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PUT /admin-api/rooms/{{room}}/",
+     "request": {
+      "method": "PUT",
+      "url": "{{api}}/admin-api/rooms/{{room}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"hotel\": \"{{hotel}}\",\n  \"room_name\": \"Garden King\",\n  \"room_type\": \"deluxe\",\n  \"price_per_night\": 4000,\n  \"total_rooms\": 5,\n  \"available_rooms\": 5,\n  \"max_guests\": 3\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PATCH /admin-api/rooms/{{room}}/",
+     "request": {
+      "method": "PATCH",
+      "url": "{{api}}/admin-api/rooms/{{room}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"description\": \"Demo listing\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /admin-api/rooms/{{room}}/",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/admin-api/rooms/{{room}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /admin-api/rooms/{{room}}/images/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/rooms/{{room}}/images/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /admin-api/rooms/{{room}}/images/upload/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/admin-api/rooms/{{room}}/images/upload/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "image",
+         "type": "file",
+         "src": []
+        },
+        {
+         "key": "alt_text",
+         "type": "text",
+         "value": "Demo room or property photo"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) { pm.variables.set(\"image\",pm.response.json().id); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /admin-api/rooms/{{room}}/images/{{image}}/",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/admin-api/rooms/{{room}}/images/{{image}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Admin packages",
+   "item": [
+    {
+     "name": "GET /admin-api/packages/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/packages/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /admin-api/packages/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/admin-api/packages/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"hotel\": \"{{hotel}}\",\n  \"room\": \"{{room}}\",\n  \"name\": \"Garden King breakfast\",\n  \"price\": 4500,\n  \"duration_nights\": 1,\n  \"includes_meals\": true\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) { pm.variables.set(\"package\",pm.response.json().id); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /admin-api/packages/{{package}}/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/packages/{{package}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PUT /admin-api/packages/{{package}}/",
+     "request": {
+      "method": "PUT",
+      "url": "{{api}}/admin-api/packages/{{package}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"hotel\": \"{{hotel}}\",\n  \"room\": \"{{room}}\",\n  \"name\": \"Garden King breakfast\",\n  \"price\": 4500,\n  \"duration_nights\": 1,\n  \"includes_meals\": true\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PATCH /admin-api/packages/{{package}}/",
+     "request": {
+      "method": "PATCH",
+      "url": "{{api}}/admin-api/packages/{{package}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"description\": \"Demo listing\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /admin-api/packages/{{package}}/",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/admin-api/packages/{{package}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Admin inventory",
+   "item": [
+    {
+     "name": "GET /admin-api/inventory/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/inventory/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /admin-api/inventory/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/admin-api/inventory/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"room\": \"{{room}}\",\n  \"date\": \"{{check_in}}\",\n  \"total_rooms\": 5\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) { pm.variables.set(\"inventory\",pm.response.json().id); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /admin-api/inventory/{{inventory}}/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/admin-api/inventory/{{inventory}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PUT /admin-api/inventory/{{inventory}}/",
+     "request": {
+      "method": "PUT",
+      "url": "{{api}}/admin-api/inventory/{{inventory}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"room\": \"{{room}}\",\n  \"date\": \"{{check_in}}\",\n  \"total_rooms\": 5\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PATCH /admin-api/inventory/{{inventory}}/",
+     "request": {
+      "method": "PATCH",
+      "url": "{{api}}/admin-api/inventory/{{inventory}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"total_rooms\": 5\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /admin-api/inventory/{{inventory}}/",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/admin-api/inventory/{{inventory}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /admin-api/inventory/bulk/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/admin-api/inventory/bulk/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"room\": \"{{room}}\",\n  \"start_date\": \"{{check_in}}\",\n  \"end_date\": \"{{check_out}}\",\n  \"total_rooms\": 5\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Availability",
+   "item": [
+    {
+     "name": "GET /health",
+     "request": {
+      "method": "GET",
+      "url": "{{fast}}/health",
+      "header": []
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /check-availability",
+     "request": {
+      "method": "POST",
+      "url": "{{fast}}/check-availability",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"room_id\": \"{{room}}\",\n  \"check_in\": \"{{check_in}}\",\n  \"check_out\": \"{{check_out}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Bookings and guest access",
+   "item": [
+    {
+     "name": "POST /api/v1/bookings/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/api/v1/bookings/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"user_name\": \"Demo Guest\",\n  \"user_email\": \"{{email}}\",\n  \"room\": \"{{room}}\",\n  \"package\": \"{{package}}\",\n  \"check_in\": \"{{check_in}}\",\n  \"check_out\": \"{{check_out}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) { pm.variables.set(\"booking\",pm.response.json().id); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /api/v1/bookings/admin/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/api/v1/bookings/admin/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /api/v1/bookings/otp/request/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/api/v1/bookings/otp/request/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"{{email}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /api/v1/bookings/otp/verify/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/api/v1/bookings/otp/verify/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+         "if (pm.response.code === 200) { pm.variables.set(\"email_token\",pm.response.json().token); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "GET /api/v1/bookings/me/",
+     "request": {
+      "method": "GET",
+      "url": "{{api}}/api/v1/bookings/me/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "EmailToken {{email_token}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /api/v1/bookings/{{booking}}/cancel/ staff",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/api/v1/bookings/{{booking}}/cancel/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /api/v1/bookings/{{booking}}/cancel/ guest",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/api/v1/bookings/{{booking}}/cancel/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "EmailToken {{email_token}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Alternate catalogue writes",
+   "item": [
+    {
+     "name": "POST /api/v1/hotels/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/api/v1/hotels/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Demo Palm Lodge\",\n  \"city\": \"Goa\",\n  \"address\": \"Demo Lane, Goa\",\n  \"rating\": 4.5,\n  \"price_min\": 4000\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PUT /api/v1/hotels/{{hotel}}/",
+     "request": {
+      "method": "PUT",
+      "url": "{{api}}/api/v1/hotels/{{hotel}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Demo Palm Lodge\",\n  \"city\": \"Goa\",\n  \"address\": \"Demo Lane, Goa\",\n  \"rating\": 4.5,\n  \"price_min\": 4000\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /api/v1/hotels/{{hotel}}/",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/api/v1/hotels/{{hotel}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /api/v1/hotels/{{hotel}}/rooms/",
+     "request": {
+      "method": "POST",
+      "url": "{{api}}/api/v1/hotels/{{hotel}}/rooms/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"hotel\": \"{{hotel}}\",\n  \"room_name\": \"Garden King\",\n  \"room_type\": \"deluxe\",\n  \"price_per_night\": 4000,\n  \"total_rooms\": 5,\n  \"available_rooms\": 5,\n  \"max_guests\": 3\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "PUT /api/v1/hotels/rooms/{{room}}/",
+     "request": {
+      "method": "PUT",
+      "url": "{{api}}/api/v1/hotels/rooms/{{room}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"hotel\": \"{{hotel}}\",\n  \"room_name\": \"Garden King\",\n  \"room_type\": \"deluxe\",\n  \"price_per_night\": 4000,\n  \"total_rooms\": 5,\n  \"available_rooms\": 5,\n  \"max_guests\": 3\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowWrite\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "DELETE /api/v1/hotels/rooms/{{room}}/",
+     "request": {
+      "method": "DELETE",
+      "url": "{{api}}/api/v1/hotels/rooms/{{room}}/",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{access}}"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.environment.get(\"allowDelete\") !== \"yes\") { pm.execution.skipRequest(); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

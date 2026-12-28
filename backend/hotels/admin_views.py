@@ -215,7 +215,7 @@ class AdminPackageListCreateView(APIView):
 
     def get(self, request):
         """List all packages"""
-        packages = Package.objects.select_related('hotel').all()
+        packages = Package.objects.select_related('hotel', 'room').all()
         
         # Filters
         hotel_id = request.GET.get("hotel_id")
@@ -237,10 +237,10 @@ class AdminPackageListCreateView(APIView):
         
         # Ordering
         ordering = request.GET.get("ordering", "-created_at")
-        packages = packages.order_by(ordering)
+        packages = packages.order_by(ordering, 'pk')
         
         # Pagination
-        paginator = api_settings.DEFAULT_PAGINATION_CLASS()
+        paginator = LargeResultsSetPagination()
         paginated_packages = paginator.paginate_queryset(packages, request)
         serializer = PackageSerializer(paginated_packages, many=True)
         return paginator.get_paginated_response(serializer.data)
