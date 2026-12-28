@@ -70,6 +70,11 @@ const AdminHotels = () => {
     e.preventDefault();
     setError("");
     setSuccess("");
+    if (!form.address.trim()) {
+      setError("Enter the hotel address.");
+      e.currentTarget.elements.namedItem("address").focus();
+      return;
+    }
     try {
       const payload = {
         ...form,
@@ -179,6 +184,7 @@ const AdminHotels = () => {
                   <TextField
                     label="Address"
                     name="address"
+                    required
                     value={form.address}
                     onChange={handleChange}
                     fullWidth
