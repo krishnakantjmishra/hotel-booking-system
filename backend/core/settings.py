@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from datetime import timedelta
 import os
 from dotenv import load_dotenv
@@ -64,6 +65,20 @@ AWS_QUERYSTRING_AUTH = False
 
 # Use S3 for media storage if AWS credentials are configured
 USE_S3 = all([AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_STORAGE_BUCKET_NAME])
+
+# Supabase exposes separate S3 upload and public download endpoints.
+SUPABASE_PROJECT_REF = os.getenv("SUPABASE_PROJECT_REF", "").strip()
+if SUPABASE_PROJECT_REF:
+    if not SUPABASE_PROJECT_REF.isascii() or not SUPABASE_PROJECT_REF.isalnum():
+        raise ImproperlyConfigured("SUPABASE_PROJECT_REF must contain only the project ID.")
+    if not USE_S3 or not os.getenv("AWS_S3_REGION_NAME"):
+        raise ImproperlyConfigured("Configure the Supabase S3 keys, bucket and region.")
+    AWS_S3_ENDPOINT_URL = f"https://{SUPABASE_PROJECT_REF}.storage.supabase.co/storage/v1/s3"
+    AWS_S3_ADDRESSING_STYLE = "path"
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
+    AWS_S3_CUSTOM_DOMAIN = (
+        f"{SUPABASE_PROJECT_REF}.supabase.co/storage/v1/object/public/{AWS_STORAGE_BUCKET_NAME}"
+    )
 
 
 # Application definition
@@ -289,7 +304,7 @@ else:
     DEFAULT_MEDIA_URL = '/media/'
     MEDIA_ROOT = BASE_DIR / 'media'
 
-MEDIA_URL = os.getenv("MEDIA_URL", DEFAULT_MEDIA_URL)
+MEDIA_URL = DEFAULT_MEDIA_URL if SUPABASE_PROJECT_REF else os.getenv("MEDIA_URL", DEFAULT_MEDIA_URL)
 
 # Modern Django Storage Configuration
 STORAGES = {

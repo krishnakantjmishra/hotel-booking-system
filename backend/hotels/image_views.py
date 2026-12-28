@@ -67,7 +67,7 @@ class HotelImageUploadView(APIView):
                 logger.error(f"Error uploading hotel image: {str(e)}")
                 logger.error(traceback.format_exc())
                 return Response(
-                    {'error': f'Upload failed: {str(e)}'}, 
+                    {'error': 'Upload failed. Check the storage configuration and server logs.'},
                     status=status.HTTP_500_INTERNAL_SERVER_ERROR
                 )
         
@@ -138,7 +138,7 @@ class RoomImageUploadView(APIView):
                 logger.error(f"Error uploading room image: {str(e)}")
                 logger.error(traceback.format_exc())
                 return Response(
-                    {'error': f'Upload failed: {str(e)}'}, 
+                    {'error': 'Upload failed. Check the storage configuration and server logs.'},
                     status=status.HTTP_500_INTERNAL_SERVER_ERROR
                 )
         

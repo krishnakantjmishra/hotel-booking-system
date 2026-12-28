@@ -39,7 +39,28 @@ projects can pause after inactivity. Render's free PostgreSQL expires after
    add it to `CORS_ALLOWED_ORIGINS` on `hotel-booking-api`. Use comma-separated
    origins if you have more than one. Redeploy the API after changing it.
 
-## Static images and fresh data
+## Dynamic hotel and room photos
+
+Create a public Supabase Storage bucket named `hotel-media` for public photos only.
+Generate S3 credentials in Supabase Storage settings. Keep them private.
+Set all five variables together on the Render Django service only.
+
+| Variable | Value |
+| --- | --- |
+| SUPABASE_PROJECT_REF | Project ID without the URL |
+| AWS_STORAGE_BUCKET_NAME | hotel-media |
+| AWS_S3_REGION_NAME | Supabase S3 region, e.g. ap-southeast-1 |
+| AWS_ACCESS_KEY_ID | Supabase S3 access key ID |
+| AWS_SECRET_ACCESS_KEY | Supabase S3 secret access key |
+
+The AWS variable names come from django-storages. No AWS account is needed.
+With the project ID set, Django ignores the old Vercel MEDIA_URL.
+After redeployment, upload a photo through the admin UI and open its public
+URL in a private window. Existing records only contain paths. Restore the
+original files under those exact paths in the bucket, or remove broken records
+before uploading replacements. Keep local copies before removing any records.
+
+## Optional static images without Supabase Storage
 
 Hotel and room photos are Django `ImageField` uploads, and the frontend obtains
 their URLs from the database API. The Render filesystem is temporary, so uploaded
