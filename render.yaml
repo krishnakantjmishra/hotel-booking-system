@@ -1,0 +1,56 @@
+services:
+  - type: web
+    name: hotel-booking-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerCommand: >-
+      sh -c "python manage.py migrate --noinput &&
+      python manage.py collectstatic --noinput &&
+      exec gunicorn core.wsgi:application --bind 0.0.0.0:$PORT
+      --workers 1 --threads 2 --timeout 120"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: CORS_ALLOW_ALL_ORIGINS
+        value: "False"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: MEDIA_URL
+        sync: false
+      - key: AVAILABILITY_SERVICE_URL
+        sync: false
+
+  - type: web
+    name: hotel-booking-availability
+    runtime: docker
+    plan: free
+    rootDir: microservices/availability_service
+    dockerfilePath: ./Dockerfile
+    dockerCommand: >-
+      sh -c "uvicorn main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /health
+    envVars:
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false

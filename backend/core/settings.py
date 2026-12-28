@@ -37,7 +37,14 @@ SECRET_KEY = os.getenv("SECRET_KEY", "unsafe-dev-key")
 DEBUG = os.getenv("DEBUG", "False") == "True"
 
 
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 
 # =========================
@@ -207,14 +214,26 @@ SIMPLE_JWT = {
 }
 
 # CORS Configuration
-# Allow all origins in development (restrict in production)
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = os.getenv(
+    "CORS_ALLOW_ALL_ORIGINS", "True" if DEBUG else "False"
+).lower() in {"1", "true", "yes"}
+CORS_ALLOWED_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000",
+    ).split(",")
+    if origin.strip()
+]
 
-# Or use specific origins (uncomment if you want to restrict):
-# CORS_ALLOWED_ORIGINS = [
-#     "http://localhost:3000",
-#     "http://127.0.0.1:3000",
-# ]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in (
+        "http://localhost:3000,http://127.0.0.1:3000,"
+        + os.getenv("CSRF_TRUSTED_ORIGINS", "")
+    ).split(",")
+    if origin.strip()
+]
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = [
@@ -264,11 +283,13 @@ LOGGING = {
 
 # Use S3 for media storage only if AWS credentials are configured
 if USE_S3:
-    MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/'
+    DEFAULT_MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/'
 else:
     # Fallback to local storage for development
-    MEDIA_URL = '/media/'
+    DEFAULT_MEDIA_URL = '/media/'
     MEDIA_ROOT = BASE_DIR / 'media'
+
+MEDIA_URL = os.getenv("MEDIA_URL", DEFAULT_MEDIA_URL)
 
 # Modern Django Storage Configuration
 STORAGES = {
