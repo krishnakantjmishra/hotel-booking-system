@@ -29,4 +29,17 @@ The first local package list split eight offers across two pages. The admin API 
 
 ## Live deployment
 
-The initial public checks for health, hotel list, hotel detail, hotel photos and the hotel's room list returned 200. The first POST to /api/v1/auth/token/ returned 401. It stopped before any writes. Authentication remains required. See the local live.csv for the most recent run. No private request bodies, tokens or customer details are included here.
+The first staff login returned 401 and stopped before writes. The subsequent authenticated run completed with 110 successful checks, including six JPEG downloads. There were 80 HTTP 200 responses and 30 HTTP 201 responses. No failures were recorded in the completed run.
+
+| Live POST path | HTTP | Count |
+| --- | ---: | ---: |
+| /admin-api/hotels/ | 201 | 2 |
+| /admin-api/hotels/:id/images/upload/ | 201 | 2 |
+| /admin-api/rooms/ | 201 | 4 |
+| /admin-api/rooms/:id/images/upload/ | 201 | 4 |
+| /admin-api/inventory/ | 201 | 4 |
+| /admin-api/inventory/bulk/ | 201 | 4 |
+| /admin-api/packages/ | 201 | 8 |
+| /api/v1/bookings/ | 201 | 2 |
+
+The runner verified 60 inventory dates per room (240 rows from December 29, 2026 through February 26, 2027) and one booking per demo guest. A separate January 5–6 catalogue check showed two rooms per new hotel, two packages per room and one image per hotel and room. The existing Taj hotel returned zero rooms for those dates and was left unchanged. OTP delivery, edits, cancellations and deletes were not tested on production.
