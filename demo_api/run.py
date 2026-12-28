@@ -78,6 +78,9 @@ class Run:
         return res.json() if res.content else None
 
     def login(self, username, password):
+        # Match the input normalization in frontend/src/pages/AdminLogin.js.
+        username, password = username.strip(), password.strip()
+        check(username and password, "Both Django staff login fields are required.")
         tokens = self.call("POST", AUTH+"token/", dict(username=username, password=password))
         self.token = self.call("POST", AUTH+"token/refresh/", {"refresh": tokens["refresh"]})["access"]
         self.call("GET", AUTH+"profile/", staff=True)
@@ -223,7 +226,7 @@ def main():
         if args.seed:
             check(sys.stdin.isatty(), "Use an interactive terminal.")
             print("Render demo: 2 hotels, 4 rooms, 8 offers, 6 photos, 60 nights per room, 2 bookings.")
-            run.login(input("Django staff username: ").strip(), getpass("Django staff password (hidden): "))
+            run.login(input("Django staff username: "), getpass("Django staff password (hidden): "))
             run.seed()
         else:
             run.public()

@@ -114,7 +114,7 @@ def test(tmp):
                 time.sleep(.05)
             with (ROOT/"isolated.csv").open("w",newline="",encoding="utf-8") as f:
                 run=Run(f,api,fast)
-                run.login("fixture",secret)
+                run.login(" fixture ", f" {secret} ")
                 run.seed()
                 verify(run)
                 print("Verified",run.count,"HTTP responses.")
