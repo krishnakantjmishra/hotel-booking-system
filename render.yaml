@@ -2,6 +2,7 @@ services:
   - type: web
     name: hotel-booking-api
     runtime: docker
+    region: singapore
     plan: free
     rootDir: backend
     dockerfilePath: ./Dockerfile
@@ -37,6 +38,7 @@ services:
   - type: web
     name: hotel-booking-availability
     runtime: docker
+    region: singapore
     plan: free
     rootDir: microservices/availability_service
     dockerfilePath: ./Dockerfile
