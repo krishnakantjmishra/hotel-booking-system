@@ -7,7 +7,6 @@ import {
   Paper,
   Card,
   CardContent,
-  CardActions,
   Grid,
   Chip,
   IconButton,
@@ -29,7 +28,6 @@ import HotelIcon from "@mui/icons-material/Hotel";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 import MeetingRoomIcon from "@mui/icons-material/MeetingRoom";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import api from "../api/axios";
 import ImageManager from "../components/ImageManager";

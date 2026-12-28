@@ -7,7 +7,6 @@ import {
   Paper,
   Card,
   CardContent,
-  CardActions,
   Grid,
   Chip,
   IconButton,
@@ -25,7 +24,6 @@ import LocationOnIcon from "@mui/icons-material/LocationOn";
 import StarIcon from "@mui/icons-material/Star";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import api from "../api/axios";
 import ImageManager from "../components/ImageManager";

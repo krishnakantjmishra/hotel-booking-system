@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
     Box,
     Typography,
@@ -33,7 +33,7 @@ const ImageManager = ({ type, id, onUpdate }) => {
         ? `/admin-api/hotels/${id}/images/upload/`
         : `/admin-api/rooms/${id}/images/upload/`;
 
-    const fetchImages = async () => {
+    const fetchImages = useCallback(async () => {
         setLoading(true);
         try {
             const res = await api.get(endpoint);
@@ -44,11 +44,11 @@ const ImageManager = ({ type, id, onUpdate }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [endpoint]);
 
     useEffect(() => {
         if (id) fetchImages();
-    }, [id, type]);
+    }, [id, fetchImages]);
 
     const handleFileUpload = async (e) => {
         const files = e.target.files;

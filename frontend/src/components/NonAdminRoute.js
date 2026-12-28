@@ -4,7 +4,7 @@ import { AuthContext } from "../context/AuthContext";
 import Loader from "./Loader";
 
 const NonAdminRoute = ({ children }) => {
-  const { isAuthenticated, loading, user } = useContext(AuthContext);
+  const { loading, user } = useContext(AuthContext);
 
   // Allow unauthenticated users to access normal (non-admin) pages.
   // If an authenticated staff user accesses a non-admin page, redirect them to admin UI.
