@@ -9,7 +9,7 @@ import {
   Typography,
   Fade,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
 
@@ -17,7 +17,8 @@ const Login = () => {
   const { loginEmail } = useContext(AuthContext);
 
   // User Form
-  const [userEmail, setUserEmail] = useState("");
+  const location = useLocation();
+  const [userEmail, setUserEmail] = useState(location.state?.bookingEmail || "");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
 
@@ -49,8 +50,8 @@ const Login = () => {
     try {
       const res = await api.post("/v1/bookings/otp/verify/", { email: userEmail, otp });
       // response contains { token: "..." } which is the email_token
-      loginEmail(res.data.token);
-      navigate("/bookings");
+      loginEmail(res.data.token, userEmail.trim().toLowerCase());
+      navigate("/bookings", {replace:true});
     } catch (err) {
       setError(err.response?.data?.error || "Invalid OTP");
     } finally {
@@ -76,7 +77,7 @@ const Login = () => {
               My Bookings
             </Typography>
             <Typography color="text.secondary" variant="body1">
-              Enter your email to view and manage your bookings
+              Use the email from your reservation. We’ll send a one-time code to verify it.
             </Typography>
           </Box>
 

@@ -27,13 +27,13 @@ export default function Navbar({demo=false}) {
     <nav aria-label="Main">
       {staff ? <Link to="/admin-ui"><DashboardOutlined/>Dashboard</Link> : <>
         <Link className="rw-explore" to={prefix+"/hotels"}>Explore stays</Link>
-        <Link to={bookings}><LuggageOutlined/>My bookings</Link>
+        <Link to={bookings}><LuggageOutlined/>{demo ? "Sample bookings" : "My bookings"}</Link>
         <Link to="/demo/admin" className="rw-admin"><DashboardOutlined/>{demo ? "Admin" : "Try admin"}</Link>
       </>}
     </nav>
     {!demo && <div className="rw-account">
+      {!staff && <Link to="/admin-login">Admin</Link>}
       {auth?.isAuthenticated ? <button onClick={logout}>Log out</button> : <>
-        <Link to="/admin-login">Admin login</Link>
         <Link className="rw-login" to="/login">Log in</Link>
       </>}
     </div>}

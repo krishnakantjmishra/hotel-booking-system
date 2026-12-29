@@ -1,5 +1,6 @@
 import { fromQuery } from "./Hotels";
-import { useSearchParams } from "react-router-dom";
+import { dateAt, nights, money } from "../demo/store";
+import { Link, useSearchParams } from "react-router-dom";
 import React, { useEffect, useState, useContext, useCallback } from "react";
 import {
   Alert,
@@ -32,7 +33,7 @@ import { AuthContext } from "../context/AuthContext";
 
 const HotelDetail = () => {
   const { id } = useParams();
-  const { user } = useContext(AuthContext);
+  const { user, guestEmail } = useContext(AuthContext);
   const [hotel, setHotel] = useState(null);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,12 +44,16 @@ const HotelDetail = () => {
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [selectedPackage, setSelectedPackage] = useState(null);
 
+  const [receipt, setReceipt] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [bookingError, setBookingError] = useState("");
   const [query] = useSearchParams();
   const [searchParams, setSearchParams] = useState(() => ({...fromQuery(query), children: 0}));
   const [booking, setBooking] = useState({
     ...searchParams,
     guests: searchParams.adults,
-    email: user?.email || "",
+    phone: "",
+    email: guestEmail || user?.email || "",
     full_name: user?.username || "",
   });
 
@@ -56,11 +61,13 @@ const HotelDetail = () => {
     if (user) {
       setBooking((prev) => ({
         ...prev,
-        email: user.email || "",
+        email: guestEmail || user.email || "",
         full_name: user.username || "",
       }));
     }
-  }, [user]);
+  }, [user, guestEmail]);
+  const duration = nights(searchParams.check_in, searchParams.check_out);
+  const validDates = searchParams.check_in >= dateAt() && duration > 0;
 
   const fetchRooms = useCallback(async (checkIn, checkOut) => {
     try {
@@ -71,8 +78,9 @@ const HotelDetail = () => {
       }
       const roomsRes = await api.get(`/v1/hotels/${id}/rooms/`, { params });
       const roomsData = roomsRes.data.results || roomsRes.data || [];
-      setRooms(roomsData);
+      setRooms(roomsData.filter(room => room.is_available !== false));
     } catch (err) {
+      setRooms([]);
       console.error("Failed to load rooms", err);
     }
   }, [id]);
@@ -107,41 +115,46 @@ const HotelDetail = () => {
   };
 
   const handleBooking = (room, pkg) => {
+    setBookingError("");
     setSelectedRoom(room);
     setSelectedPackage(pkg);
     setBooking(prev => ({ ...prev, ...searchParams }));
     setOpenDialog(true);
   };
 
-  const confirmBooking = async () => {
-    if (!booking.full_name || !booking.email) {
-      alert("Please provide your name and email to continue.");
+  const confirmBooking = async (event) => {
+    event.preventDefault();
+    if (saving || !booking.full_name.trim()) return;
+    if (selectedRoom.max_guests && booking.adults + booking.children > selectedRoom.max_guests) {
+      setBookingError("This room allows up to " + selectedRoom.max_guests + " guests.");
       return;
     }
-
+    setSaving(true);
+    setBookingError("");
     try {
       const bookingData = {
         room: selectedRoom.id,
         package: selectedPackage?.id || null, // Optional
         check_in: booking.check_in,
         check_out: booking.check_out,
-        user_name: booking.full_name,
-        user_email: booking.email,
+        user_name: booking.full_name.trim(),
+        user_email: booking.email.trim().toLowerCase(),
+        user_phone: booking.phone.trim() || null,
         num_adults: parseInt(booking.adults) || 1,
         num_children: parseInt(booking.children) || 0,
       };
 
       const res = await api.post("/v1/bookings/", bookingData);
       setOpenDialog(false);
-      alert(`Booking successful! Confirmation ID: ${res.data.id}\nPlease check your email for details.`);
-
-      // Reset booking form if it was a guest booking
-      if (!user) {
-        setBooking(prev => ({ ...prev, full_name: "", email: "" }));
-      }
+      setReceipt(res.data);
+      fetchRooms(booking.check_in, booking.check_out);
+      setBooking(prev => ({ ...prev, full_name: "", email: guestEmail || "", phone: "" }));
     } catch (err) {
-      const errorMsg = err.response?.data?.error || "Booking failed. Please try again.";
-      alert(errorMsg);
+      const data = err.response?.data;
+      const message = data?.error || Object.values(data || {}).flat()[0];
+      setBookingError(typeof message === "string" && message.length > 1 ? message : "Booking failed. Please check your details and try again.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -274,7 +287,7 @@ const HotelDetail = () => {
           <BedIcon color="primary" /> Available Accommodations
         </Typography>
 
-        {!searched ? (
+        {!validDates ? <Alert severity="warning">Choose a check-in date from today onwards and a later check-out date.</Alert> : !searched ? (
           <Alert severity="info" sx={{ borderRadius: 2 }}>
             <Typography variant="body1" fontWeight={600}>Select dates above to view available rooms and packages</Typography>
           </Alert>
@@ -300,10 +313,19 @@ const HotelDetail = () => {
                           {room.room_name}
                         </Typography>
                         <Stack direction="row" spacing={2} mb={2} flexWrap="wrap">
-                          <Chip icon={<PeopleIcon />} label={`Up to ${room.max_guests} Guests`} size="small" />
+                          <Chip icon={<PeopleIcon />} label={`Up to ${room.max_guests || room.max_adults + room.max_children} guests`} size="small" />
                           <Chip icon={<BedIcon />} label={room.bed_type} size="small" />
                         </Stack>
 
+                        {room.price_per_night != null && (
+                          <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2} mb={2}>
+                            <Box>
+                              <Typography fontWeight={700}>Room only · {money(room.price_per_night * duration)} total</Typography>
+                              <Typography variant="body2">{money(room.price_per_night)} per night · {duration} night(s)</Typography>
+                            </Box>
+                            <Button variant="contained" onClick={()=>handleBooking(room,null)}>Book room</Button>
+                          </Stack>
+                        )}
                         {/* Packages */}
                         {room.packages && room.packages.length > 0 ? (
                           <Box>
@@ -328,16 +350,17 @@ const HotelDetail = () => {
                                       <Typography variant="h5" fontWeight={800} color="primary">
                                         ₹{pkg.final_price}
                                       </Typography>
-                                      <Typography variant="caption" color="text.secondary">per night</Typography>
+                                      <Typography variant="caption" color="text.secondary">{pkg.duration_nights} night(s) total</Typography>
                                       <Button
                                         variant="contained"
                                         size="small"
                                         fullWidth
                                         sx={{ mt: 1, fontWeight: 700 }}
                                         startIcon={<BookOnlineIcon />}
+                                        disabled={Number(pkg.duration_nights) !== duration}
                                         onClick={() => handleBooking(room, pkg)}
                                       >
-                                        Book Now
+                                        {Number(pkg.duration_nights) === duration ? "Book Now" : "Change dates"}
                                       </Button>
                                     </Box>
                                   </Stack>
@@ -361,21 +384,23 @@ const HotelDetail = () => {
       </Box>
 
       {/* Booking Dialog */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
+      <Dialog open={openDialog} onClose={() => !saving && setOpenDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle variant="h6" fontWeight={700}>
           Confirm Your Booking
         </DialogTitle>
         <DialogContent dividers>
-          {selectedRoom && selectedPackage && (
+          <form id="reserve-stay" onSubmit={confirmBooking}>
+          {bookingError && <Alert severity="error">{bookingError}</Alert>}
+          {selectedRoom && (
             <Box sx={{ mb: 3 }}>
               <Typography variant="subtitle1" fontWeight={600} gutterBottom>
-                {selectedRoom.room_name} - {selectedPackage.name}
+                {hotel.name} · {selectedRoom.room_name} · {selectedPackage?.name || "Room only"}
               </Typography>
               <Typography variant="body2" color="text.secondary" gutterBottom>
                 Dates: {booking.check_in} to {booking.check_out}
               </Typography>
               <Typography variant="h6" color="primary" fontWeight={700}>
-                Total Price: ₹{selectedPackage.final_price} <Typography component="span" variant="caption" color="text.secondary">via {selectedPackage.duration_nights} night(s)</Typography>
+                Total · {money(selectedPackage?.final_price ?? selectedRoom.price_per_night * duration)} for {duration} night(s)
               </Typography>
             </Box>
           )}
@@ -403,11 +428,16 @@ const HotelDetail = () => {
                 value={booking.email}
                 onChange={(e) => setBooking(prev => ({ ...prev, email: e.target.value }))}
                 size="small"
-                helperText="We'll send your booking confirmation here."
+                helperText="Use this same email to sign in to My bookings."
               />
             </Grid>
+            <Grid item xs={12}>
+              <TextField label="Phone (optional)" type="tel" fullWidth size="small"
+                inputProps={{maxLength:30}} value={booking.phone}
+                onChange={e=>setBooking(prev=>({...prev,phone:e.target.value}))}/>
+            </Grid>
             <Grid item xs={6}>
-              <TextField
+              <TextField required
                 label="Adults"
                 type="number"
                 fullWidth
@@ -427,27 +457,48 @@ const HotelDetail = () => {
                 label="Children"
                 type="number"
                 fullWidth
-                value={booking.children || ""}
+                value={booking.children}
                 onChange={(e) => {
                   const val = parseInt(e.target.value) || 0;
-                  if (selectedRoom && val > (selectedRoom.max_children || 5)) return;
+                  if (selectedRoom && val > (selectedRoom.max_children ?? 5)) return;
                   setBooking(prev => ({ ...prev, children: val }));
                 }}
                 size="small"
-                inputProps={{ min: 0, max: selectedRoom?.max_children || 5 }}
-                helperText={`Max: ${selectedRoom?.max_children || "N/A"}`}
+                inputProps={{ min: 0, max: selectedRoom?.max_children ?? 5 }}
+                helperText={`Max: ${selectedRoom?.max_children ?? "N/A"}`}
               />
             </Grid>
           </Grid>
+          </form>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenDialog(false)} color="inherit">
+          <Button disabled={saving} onClick={() => setOpenDialog(false)} color="inherit">
             Cancel
           </Button>
-          <Button onClick={confirmBooking} variant="contained" disabled={!booking.full_name || !booking.email}>
-            Confirm & Book
+          <Button type="submit" form="reserve-stay" variant="contained" disabled={saving || !booking.full_name.trim() || !booking.email}>
+            {saving ? "Booking…" : "Confirm & Book"}
           </Button>
         </DialogActions>
+      </Dialog>
+      <Dialog open={Boolean(receipt)} onClose={()=>setReceipt(null)} fullWidth maxWidth="sm">
+        {receipt && <>
+          <DialogTitle>Booking confirmed · #{receipt.id}</DialogTitle>
+          <DialogContent dividers>
+            <Stack spacing={1} sx={{overflowWrap:"anywhere"}}>
+              <Typography fontWeight={700}>{receipt.hotel_name} · {receipt.room_name}</Typography>
+              <Typography>{receipt.package_name || "Room only"} · {receipt.check_in} → {receipt.check_out}</Typography>
+              <Typography>{receipt.user_name} · {receipt.user_email} {receipt.user_phone}</Typography>
+              <Typography>Adults {receipt.num_adults} · Children {receipt.num_children}</Typography>
+              <Typography fontWeight={700}>Total {money(receipt.total_price)}</Typography>
+              {guestEmail !== receipt.user_email && <Alert severity="info">Verify this email to manage your reservation.</Alert>}
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={()=>setReceipt(null)}>Close</Button>
+            <Button component={Link} variant="contained" to={guestEmail === receipt.user_email ? "/bookings" : "/login"}
+              state={{bookingEmail:receipt.user_email}}>My bookings</Button>
+          </DialogActions>
+        </>}
       </Dialog>
     </Box>
   );

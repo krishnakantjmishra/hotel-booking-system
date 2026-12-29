@@ -7,6 +7,7 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem("access_token"));
   const [refreshToken, setRefreshToken] = useState(localStorage.getItem("refresh_token"));
   const [emailToken, setEmailToken] = useState(localStorage.getItem("email_token"));
+  const [guestEmail, setGuestEmail] = useState(() => emailToken ? localStorage.getItem("guest_email") : null);
   const [user, setUser] = useState(null); // We can fill from /users/profile/ later
   const [loading, setLoading] = useState(Boolean(token));
 
@@ -27,6 +28,9 @@ export const AuthProvider = ({ children }) => {
     } else {
       localStorage.removeItem("email_token");
     }
+
+    if (emailToken && guestEmail) localStorage.setItem("guest_email", guestEmail);
+    else localStorage.removeItem("guest_email");
 
     // When access token changes, try to fetch profile
     const fetchProfile = async () => {
@@ -57,17 +61,19 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     };
     fetchProfile();
-  }, [token, refreshToken, emailToken]);
+  }, [token, refreshToken, emailToken, guestEmail]);
 
   // Login accepts access token and optional refresh token
   const login = (accessToken, newRefreshToken) => {
     setToken(accessToken);
     if (newRefreshToken) setRefreshToken(newRefreshToken);
     // Clear email token on admin login to avoid confusion
+    setGuestEmail(null);
     setEmailToken(null);
   };
 
-  const loginEmail = (newEmailToken) => {
+  const loginEmail = (newEmailToken, email) => {
+    setGuestEmail(email);
     setEmailToken(newEmailToken);
     setToken(null);
     setRefreshToken(null);
@@ -95,12 +101,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    localStorage.removeItem("guest_email");
     // Clear storage before the browser leaves the protected page.
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     localStorage.removeItem("email_token");
     setToken(null);
     setRefreshToken(null);
+    setGuestEmail(null);
     setEmailToken(null);
     setUser(null);
   };
@@ -113,6 +121,7 @@ export const AuthProvider = ({ children }) => {
     loginEmail,
     logout,
     refreshProfile,
+    guestEmail,
     isAuthenticated: !!token || !!emailToken,
     loading,
     setLoading,

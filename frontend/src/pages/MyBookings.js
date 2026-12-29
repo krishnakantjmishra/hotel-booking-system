@@ -48,6 +48,10 @@ const MyBookings = () => {
       const data = res.data.results || res.data || [];
       setBookings(Array.isArray(data) ? data : []);
     } catch (err) {
+      if (err.response?.status === 401) {
+        window.dispatchEvent(new Event("auth:unauthorized"));
+        return;
+      }
       const errorMessage =
         err.response?.data?.detail ||
         err.response?.data?.message ||
@@ -82,6 +86,10 @@ const MyBookings = () => {
       setCancelDialogOpen(false);
       setSelectedBooking(null);
     } catch (err) {
+      if (err.response?.status === 401) {
+        window.dispatchEvent(new Event("auth:unauthorized"));
+        return;
+      }
       setError(
         err.response?.data?.error ||
         err.response?.data?.message ||
@@ -198,6 +206,11 @@ const MyBookings = () => {
                     }}
                   >
                     <CardContent sx={{ flexGrow: 1, p: 3 }}>
+                      <Typography variant="body2" mb={2} sx={{overflowWrap:"anywhere"}}>
+                        #{booking.id} · {booking.user_name} · {booking.user_email}
+                        {booking.user_phone && " · " + booking.user_phone}<br/>
+                        Adults {booking.num_adults} · Children {booking.num_children}
+                      </Typography>
                       <Stack spacing={2}>
                         <Stack
                           direction="row"
@@ -333,6 +346,11 @@ const MyBookings = () => {
                     }}
                   >
                     <CardContent sx={{ p: 3 }}>
+                      <Typography variant="body2" mb={2} sx={{overflowWrap:"anywhere"}}>
+                        #{booking.id} · {booking.user_name} · {booking.user_email}
+                        {booking.user_phone && " · " + booking.user_phone}<br/>
+                        Adults {booking.num_adults} · Children {booking.num_children}
+                      </Typography>
                       <Stack spacing={2}>
                         <Stack
                           direction="row"
@@ -447,4 +465,3 @@ const MyBookings = () => {
 };
 
 export default MyBookings;
-

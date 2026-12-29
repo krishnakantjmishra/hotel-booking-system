@@ -9,7 +9,7 @@ import LocationOnOutlined from "@mui/icons-material/LocationOnOutlined";
 import PeopleOutline from "@mui/icons-material/PeopleOutline";
 import Search from "@mui/icons-material/Search";
 import StarRounded from "@mui/icons-material/StarRounded";
-import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
+
 import LuggageOutlined from "@mui/icons-material/LuggageOutlined";
 import GitHub from "@mui/icons-material/GitHub";
 import Check from "@mui/icons-material/Check";
@@ -105,7 +105,7 @@ export default function Hotels({demo=false}) {
         <div className="rw-intro">
           <div className="rw-eyebrow">Handpicked stays in India</div>
           <h1>Find your kind<br/>of <em>getaway.</em></h1>
-          {!demo ? <Link to="/demo/stays/1">Try a sample booking <ArrowOutward/></Link>
+          {!demo ? <a href="#stays">Browse rooms <ArrowOutward/></a>
             : <Link to="/demo/admin">Manage these stays <ArrowOutward/></Link>}
         </div>
         <div className="rw-slides">
@@ -117,7 +117,7 @@ export default function Hotels({demo=false}) {
       <StaySearch key={query.toString()} initial={filter} onSearch={fields=>{
         setQuery(fields);results.current.scrollIntoView({behavior:"smooth",block:"start"});
       }}/>
-      <section ref={results} className="rw-results" aria-live="polite">
+      <section id="stays" ref={results} className="rw-results" aria-live="polite">
         <div className="rw-row">
           <h2>{searched?"Available stays":"Featured stays"}</h2>
           <label className="rw-sort"><select aria-label="Sort hotels" value={sort} onChange={e=>setSort(e.target.value)}>
@@ -146,9 +146,9 @@ export default function Hotels({demo=false}) {
          })}</div>}
       </section>
       {!demo && <section className="rw-tour">
-        <div><h2>Try both sides of a stay</h2><p>Book as a guest, then manage the same reservation as hotel staff. No account needed.</p></div>
+        <div><h2>Explore a sample stay</h2><p>Practice with sample data in this tab. Your changes stay separate from live reservations.</p></div>
         <Link to="/demo/bookings"><LuggageOutlined/> Sample bookings</Link>
-        <Link to="/demo/admin"><DashboardOutlined/> Explore admin <ArrowOutward/></Link>
+        <Link to="/demo/hotels">Try booking <ArrowOutward/></Link>
       </section>}
       <footer className="rw-foot"><Brand to={prefix+"/"}/>
         <button onClick={()=>showAbout(!about)} aria-expanded={about}>About this project <ExpandMore/></button>
