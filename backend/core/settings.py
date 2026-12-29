@@ -270,7 +270,8 @@ AVAILABILITY_SERVICE_URL = os.getenv(
 )
 
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND")
-BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+MAIL_RELAY_SECRET = os.getenv("MAIL_RELAY_SECRET", "").strip()
+MAIL_RELAY_URL = os.getenv("MAIL_RELAY_URL", "https://hotel-booking-system-gamma-blond.vercel.app/api/guest_mail")
 EMAIL_TIMEOUT = 8
 
 EMAIL_HOST = os.getenv("EMAIL_HOST")
