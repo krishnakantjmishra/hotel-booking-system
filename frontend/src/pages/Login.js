@@ -35,7 +35,7 @@ const Login = () => {
     try {
       await api.post("/v1/bookings/otp/request/", { email: userEmail });
       setOtpSent(true);
-      setSuccessMsg("OTP sent to your email!");
+      setSuccessMsg("Check your inbox and spam folder. Your code expires in 10 minutes.");
     } catch (err) {
       setError(err.response?.data?.error || "Failed to send OTP. Try again.");
     } finally {
@@ -46,6 +46,7 @@ const Login = () => {
   const handleVerifyOTP = async (e) => {
     e.preventDefault();
     setError("");
+    setSuccessMsg("");
     setSubmitting(true);
     try {
       const res = await api.post("/v1/bookings/otp/verify/", { email: userEmail, otp });
@@ -132,8 +133,8 @@ const Login = () => {
                   >
                     {submitting ? "Verifying..." : "Verify & View Bookings"}
                   </Button>
-                  <Button onClick={() => setOtpSent(false)} sx={{ alignSelf: 'center' }}>
-                    Change Email
+                  <Button disabled={submitting} onClick={() => { setOtpSent(false); setOtp(""); setError(""); setSuccessMsg(""); }} sx={{ alignSelf: 'center' }}>
+                    Change email or request another code
                   </Button>
                 </Stack>
               </form>

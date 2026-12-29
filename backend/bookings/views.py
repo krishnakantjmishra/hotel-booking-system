@@ -8,7 +8,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 from django.utils import timezone
 import logging
 import secrets
-from django.core.mail import send_mail
+from .mail import send_guest_email
 from django.conf import settings
 import requests
 
@@ -176,7 +176,7 @@ class PublicCreateBookingView(APIView):
                     f"Check-in: {booking.check_in} - Check-out: {booking.check_out}\n\n"
                     "Thanks for booking with us."
                 )
-                send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [booking.user_email], fail_silently=False)
+                send_guest_email(subject, message, booking.user_email)
             except Exception as exc:
                 logger.exception("Failed to send booking confirmation email: %s", exc)
 
@@ -227,15 +227,14 @@ class RequestOTPView(APIView):
         otp_req.set_otp(raw_otp)
         otp_req.save()
 
-        # Send OTP by email (best-effort)
-        try:
-            subject = "Your OTP code"
-            message = f"Your OTP is: {raw_otp}. It expires in 10 minutes."
-            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
-        except Exception:
-            logger.exception("Failed to send OTP email to %s", email)
+        message = f"Your Roamwell login code is {raw_otp}. It expires in 10 minutes. Do not share it."
+        if not send_guest_email("Your Roamwell login code", message, email):
+            # Keep the attempt for rate limiting, but never accept its code.
+            otp_req.used = True
+            otp_req.save(update_fields=["used"])
+            return Response({"error": "We couldn't send your code. Please try again later."}, status=503)
 
-        return Response({"message": "OTP sent if the email is valid"})
+        return Response({"message": "Code accepted for delivery."})
 
 
 class VerifyOTPView(APIView):

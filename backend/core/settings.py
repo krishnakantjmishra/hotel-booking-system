@@ -270,6 +270,8 @@ AVAILABILITY_SERVICE_URL = os.getenv(
 )
 
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND")
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+EMAIL_TIMEOUT = 8
 
 EMAIL_HOST = os.getenv("EMAIL_HOST")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", 587))
