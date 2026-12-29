@@ -7,7 +7,7 @@ const AdminRoute = ({ children }) => {
   const { isAuthenticated, loading, user } = useContext(AuthContext);
 
   if (loading) return <Loader label="Checking access..." />;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/admin-login" replace />;
   if (!user?.is_staff) return <Navigate to="/hotels" replace />;
   return children;
 };

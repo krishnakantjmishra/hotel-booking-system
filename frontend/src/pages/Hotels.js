@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import ArrowForward from "@mui/icons-material/ArrowForward";
 import ArrowOutward from "@mui/icons-material/ArrowOutward";
@@ -12,56 +12,16 @@ import StarRounded from "@mui/icons-material/StarRounded";
 import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
 import LuggageOutlined from "@mui/icons-material/LuggageOutlined";
 import GitHub from "@mui/icons-material/GitHub";
-import Close from "@mui/icons-material/Close";
 import Check from "@mui/icons-material/Check";
 import HotelOutlined from "@mui/icons-material/HotelOutlined";
 import api from "../api/axios";
-import { AuthContext } from "../context/AuthContext";
+import Nav, { Brand } from "../components/Navbar";
 import { dateAt, fits, money, readTour } from "../demo/store";
 import "./stays.css";
 
 const slides = [
   ["udaipur","Udaipur, Rajasthan"], ["goa","Candolim, Goa"], ["ocean","Goa, India"]
 ];
-export function Brand({to="/"}) {
-  return <Link className="rw-brand" to={to} aria-label="Roamwell home">
-    <svg viewBox="0 0 44 40" width="40" height="38" fill="none" aria-hidden="true">
-      <path d="M5 24a17 17 0 0 1 34 0" stroke="currentColor" strokeWidth="3"/>
-      <circle cx="23" cy="17" r="6" fill="#f3ad53"/>
-      <path d="M3 23Q11 19 21 24T41 23M5 29Q12 26 21 30T39 29M10 35Q16 33 21 36T33 35" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
-    </svg>Roamwell</Link>;
-}
-
-export function Nav({demo=false}) {
-  const auth = useContext(AuthContext);
-  const [open,setOpen] = useState(false);
-  const navigate = useNavigate();
-  const prefix = demo ? "/demo" : "";
-  return <header className="rw-nav rw-wrap">
-    <Brand to={prefix+"/"}/>
-    <nav aria-label="Main">
-      <Link className="rw-explore" to={prefix+"/hotels"}>Explore stays</Link>
-      <Link to={demo || !auth?.isAuthenticated ? "/demo/bookings" : "/bookings"}><LuggageOutlined/> My bookings</Link>
-      <Link to="/demo/admin" className="rw-admin"><DashboardOutlined/> Admin demo</Link>
-      {!demo && (auth?.isAuthenticated
-        ? <button onClick={()=>{auth.logout();navigate("/");}}>Sign out</button>
-        : <button onClick={()=>setOpen(true)}>Sign in <ExpandMore/></button>)}
-    </nav>
-    {open && <SignIn close={()=>setOpen(false)}/>}
-  </header>;
-}
-
-function SignIn({close}) {
-  const ref = useRef();
-  useEffect(()=>{ref.current.showModal();},[]);
-  return <dialog ref={ref} className="rw-dialog" onClose={close} aria-label="Sign in">
-    <button aria-label="Close" onClick={close}><Close/></button>
-    <h2>Sign in</h2>
-    <Link to="/login">Guest · email verification <ArrowForward/></Link>
-    <Link to="/admin-login">Hotel staff · admin login <ArrowForward/></Link>
-  </dialog>;
-}
-
 export function StaySearch({onSearch,initial,compact=false}) {
   const [fields,set] = useState(initial);
   const change = (key,value) => set(old=>({...old,[key]:value,
@@ -145,7 +105,7 @@ export default function Hotels({demo=false}) {
         <div className="rw-intro">
           <div className="rw-eyebrow">Handpicked stays in India</div>
           <h1>Find your kind<br/>of <em>getaway.</em></h1>
-          {!demo ? <Link to="/demo/stays/1">Try a demo booking <ArrowOutward/></Link>
+          {!demo ? <Link to="/demo/stays/1">Try a sample booking <ArrowOutward/></Link>
             : <Link to="/demo/admin">Manage these stays <ArrowOutward/></Link>}
         </div>
         <div className="rw-slides">
@@ -167,7 +127,7 @@ export default function Hotels({demo=false}) {
         {searched && <div className="rw-filter">{filter.city||"All destinations"} · {filter.check_in} – {filter.check_out} · {filter.adults} adult{filter.adults>1?"s":""}
           <button onClick={()=>setQuery({})}>Clear search</button></div>}
         {state==="loading" ? <div className="rw-cards" aria-label="Loading hotels">{[1,2,3].map(i=><div className="rw-loading" key={i}/>)}</div> :
-         state==="error" ? <p>We couldn’t load these stays. <button onClick={()=>setRetry(retry+1)}>Retry</button> or <Link to="/demo">explore the demo</Link>.</p> :
+         state==="error" ? <p>We couldn’t load these stays. <button onClick={()=>setRetry(retry+1)}>Retry</button> or <Link to="/demo">try sample stays</Link>.</p> :
          !ordered.length ? <p>No matches. Try different dates or fewer guests.</p> :
          <div className="rw-cards">{ordered.map(h=>{
            const src=h.images?.find(i=>i.is_primary)?.image_url||h.images?.[0]?.image_url;
@@ -187,8 +147,8 @@ export default function Hotels({demo=false}) {
       </section>
       {!demo && <section className="rw-tour">
         <div><h2>Try both sides of a stay</h2><p>Book as a guest, then manage the same reservation as hotel staff. No account needed.</p></div>
-        <Link to="/demo/bookings"><LuggageOutlined/> My bookings</Link>
-        <Link to="/demo/admin"><DashboardOutlined/> Admin demo <ArrowOutward/></Link>
+        <Link to="/demo/bookings"><LuggageOutlined/> Sample bookings</Link>
+        <Link to="/demo/admin"><DashboardOutlined/> Explore admin <ArrowOutward/></Link>
       </section>}
       <footer className="rw-foot"><Brand to={prefix+"/"}/>
         <button onClick={()=>showAbout(!about)} aria-expanded={about}>About this project <ExpandMore/></button>
@@ -198,7 +158,7 @@ export default function Hotels({demo=false}) {
       {about && <section className="rw-about"><h2>How Roamwell works</h2>
         <p><Check/> React on Vercel calls Django REST Framework for hotels, guest bookings and staff tools.</p>
         <p><Check/> Django consults FastAPI on Render for availability. Supabase hosts PostgreSQL and photos.</p>
-        <p><Check/> The interactive demo uses separate sample data in this browser tab. It sends no bookings or emails.</p>
+        <p><Check/> The tour uses sample data in this browser tab. It sends no bookings or emails.</p>
         <a href="https://hotel-booking-availability.onrender.com/docs" target="_blank" rel="noreferrer">Availability API documentation ↗</a>
       </section>}
     </main>

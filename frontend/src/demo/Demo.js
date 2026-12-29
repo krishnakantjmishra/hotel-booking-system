@@ -1,6 +1,7 @@
+import Nav from "../components/Navbar";
 import React, {useEffect, useState} from "react";
 import {Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
-import Hotels, {Nav, StaySearch, fromQuery} from "../pages/Hotels";
+import Hotels, {StaySearch, fromQuery} from "../pages/Hotels";
 import AdminHotels from "../pages/AdminHotels";
 import AdminRooms from "../pages/AdminRooms";
 import AdminPackages from "../pages/AdminPackages";
@@ -61,7 +62,7 @@ function Bookings() {
   const [db,setDb] = useState(readTour);
   const [message,setMessage] = useState(useLocation().state?.message);
   async function cancel(id) {
-    if (!window.confirm("Cancel demo booking #"+id+" and release the room?")) return;
+    if (!window.confirm("Cancel booking #"+id+" and release the room?")) return;
     try {
       await demoApi.delete("/v1/bookings/"+id+"/cancel/");
       setDb(readTour());
@@ -70,7 +71,7 @@ function Bookings() {
   }
   return <main className="rw-wrap tour-content">
     <h1>My bookings</h1>
-    <p>Sample guest · Aarav Shah · <Link to="/login">Sign in to view your real bookings</Link></p>
+    <p>Sample guest · Aarav Shah · <Link to="/bookings">View my own bookings</Link></p>
     <Link className="tour-action" to="/demo/hotels">Book a stay →</Link>
     <p role="status">{message}</p>
     <BookingList rows={db.bookings} cancel={cancel}/>
@@ -91,14 +92,14 @@ function Stay() {
   if (!hotel) return <Navigate replace to="/demo/hotels"/>;
   const rooms = db.rooms.filter(r=>r.hotel===hotel.id && fits(db,r,start,end,adults));
   function book(room,offer,total) {
-    if (!window.confirm("Confirm a demo booking for Aarav Shah?\n"+room.room_name+" · "+adults+" adults\n"+start+" → "+end+" · "+money(total)+"\nNo payment or email.")) return;
+    if (!window.confirm("Confirm a sample booking for Aarav Shah?\n"+room.room_name+" · "+adults+" adults\n"+start+" → "+end+" · "+money(total)+"\nNo payment or email.")) return;
     try {
       const b = reserve(room.id,offer?.id,start,end,adults);
-      navigate("/demo/bookings",{state:{message:"Demo booking #"+b.id+" confirmed. Check inventory in Admin demo."}});
+      navigate("/demo/bookings",{state:{message:"Booking #"+b.id+" confirmed. Check inventory in Admin."}});
     } catch(e) { setError(e.message); }
   }
   return <main className="rw-wrap tour-content">
-    <Link to="/demo/hotels">← All demo stays</Link>
+    <Link to="/demo/hotels">← All stays</Link>
     <h1>{hotel.name}</h1>{hotel.address} · {hotel.city}
     <StaySearch compact key={query.toString()} initial={fields} onSearch={setQuery}/>
     <h2>Available rooms · {count} night{count===1?"":"s"} for {adults}</h2>
@@ -153,14 +154,14 @@ export default function Demo() {
   return <div className="rw-demo">
     <Nav demo/>
     <div className="tour-bar"><div className="rw-wrap">
-      <span><b>Demo mode</b> · Sample data in this tab · Resets after 30 minutes idle</span>
+      <span><b>Sample data</b> · Only in this tab · Resets after 30 minutes idle</span>
       <Link to="/demo/hotels">Guest view</Link>
       <button onClick={()=>{
-        if(window.confirm("Reset all demo changes in this tab?")) {
+        if(window.confirm("Reset all sample data in this tab?")) {
           clearTour(); refresh(v=>v+1); navigate("/demo/admin");
         }
       }}>Reset</button>
-      <Link to="/">Exit demo ↗</Link>
+      <Link to="/">Back to site ↗</Link>
     </div></div>
     <Routes key={revision}>
       <Route index element={<Hotels demo/>}/>

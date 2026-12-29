@@ -18,7 +18,7 @@ import api from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
 
 const AdminLogin = () => {
-    const { login, refreshProfile } = useContext(AuthContext);
+    const { login, refreshProfile, logout } = useContext(AuthContext);
     const [adminForm, setAdminForm] = useState({ username: "", password: "" });
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -58,6 +58,7 @@ const AdminLogin = () => {
             if (profile?.is_staff) {
                 navigate("/admin-ui");
             } else {
+                logout();
                 setError("Access denied. Admin only.");
                 localStorage.removeItem("access_token");
                 localStorage.removeItem("refresh_token");

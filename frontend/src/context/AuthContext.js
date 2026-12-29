@@ -8,7 +8,7 @@ export const AuthProvider = ({ children }) => {
   const [refreshToken, setRefreshToken] = useState(localStorage.getItem("refresh_token"));
   const [emailToken, setEmailToken] = useState(localStorage.getItem("email_token"));
   const [user, setUser] = useState(null); // We can fill from /users/profile/ later
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(token));
 
   useEffect(() => {
     // Persist access and refresh tokens in localStorage
@@ -31,6 +31,7 @@ export const AuthProvider = ({ children }) => {
     // When access token changes, try to fetch profile
     const fetchProfile = async () => {
       if (!token) {
+        setLoading(false);
         // If we have an email token, we might want to set a "Guest User" state
         if (emailToken) {
           // We could decode the token or just set a dummy user
@@ -94,7 +95,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    // Clear both access and refresh tokens from state (useEffect will sync localStorage)
+    // Clear storage before the browser leaves the protected page.
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("email_token");
     setToken(null);
     setRefreshToken(null);
     setEmailToken(null);
