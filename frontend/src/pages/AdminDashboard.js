@@ -1,131 +1,100 @@
-import React from "react";
-import { Box, Typography, Card, CardContent, Button, Grid, Fade } from "@mui/material";
-import { Link as RouterLink } from "react-router-dom";
-import HotelIcon from "@mui/icons-material/Hotel";
-import BedIcon from "@mui/icons-material/Bed";
-import InventoryIcon from "@mui/icons-material/Inventory";
-import BookOnlineIcon from "@mui/icons-material/BookOnline";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import React, {useEffect, useState} from "react";
+import {Link, Navigate, NavLink, Route, Routes} from "react-router-dom";
+import {Alert, Button, LinearProgress} from "@mui/material";
+import ArrowForward from "@mui/icons-material/ArrowForward";
+import ApartmentOutlined from "@mui/icons-material/ApartmentOutlined";
+import BedOutlined from "@mui/icons-material/BedOutlined";
+import EventAvailableOutlined from "@mui/icons-material/EventAvailableOutlined";
+import PaymentsOutlined from "@mui/icons-material/PaymentsOutlined";
+import AdminHotels from "./AdminHotels";
+import AdminRooms from "./AdminRooms";
+import AdminPackages from "./AdminPackages";
+import AdminInventory from "./AdminInventory";
+import AdminBookings from "./AdminBookings";
+import liveApi from "../api/axios";
+import {demoApi, money} from "../demo/store";
+import "../demo/demo.css";
 
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
+const sections = {Hotels:AdminHotels, Rooms:AdminRooms, Packages:AdminPackages, Inventory:AdminInventory, Bookings:AdminBookings};
 
-const dashboardItems = [
-  {
-    title: "Hotels",
-    description: "Create and manage hotel properties",
-    icon: HotelIcon,
-    link: "/admin-ui/hotels",
-    color: "#1976d2",
-    bgColor: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-  },
-  {
-    title: "Rooms",
-    description: "Create and manage room types",
-    icon: BedIcon,
-    link: "/admin-ui/rooms",
-    color: "#2e7d32",
-    bgColor: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)",
-  },
-  {
-    title: "Packages",
-    description: "Create and manage room packages",
-    icon: LocalOfferIcon,
-    link: "/admin-ui/packages",
-    color: "#f44336",
-    bgColor: "linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%)",
-  },
-  {
-    title: "Inventory",
-    description: "Manage per-date room availability",
-    icon: InventoryIcon,
-    link: "/admin-ui/inventory",
-    color: "#ed6c02",
-    bgColor: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-  },
-  {
-    title: "Bookings",
-    description: "View and manage all bookings",
-    icon: BookOnlineIcon,
-    link: "/admin-ui/bookings",
-    color: "#9c27b0",
-    bgColor: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
-  },
-];
+async function summary(api, signal) {
+  const get = async path => (await api.get(path, {signal})).data;
+  const [hotels, rooms, bookings] = await Promise.all([
+    get("/admin-api/hotels/"), get("/admin-api/rooms/"), get("/v1/bookings/admin/")
+  ]);
+  const count = data => data.count ?? (data.results || data).length;
+  const confirmed = bookings.filter(b => b.status === "confirmed");
+  const value = confirmed.reduce((sum,b) => sum + Math.round(Number(b.total_price)*100), 0);
+  return {
+    stats: [
+      ["Hotels", count(hotels), "hotels", ApartmentOutlined],
+      ["Room types", count(rooms), "rooms", BedOutlined],
+      ["Confirmed stays", confirmed.length, "bookings", EventAvailableOutlined],
+      ["Booked value", money(value/100), "bookings", PaymentsOutlined]
+    ],
+    recent: bookings.slice(0, 4)
+  };
+}
 
-const AdminDashboard = () => {
-  return (
-    <Box>
-      {/* Header */}
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" fontWeight={700} gutterBottom>
-          Admin Dashboard
-        </Typography>
-        <Typography variant="body1" color="text.secondary">
-          Manage your hotel booking system
-        </Typography>
-      </Box>
+function Overview({api, base, demo}) {
+  const [data,setData] = useState(null);
+  const [failed,setFailed] = useState(false);
+  const [retry,setRetry] = useState(0);
+  useEffect(()=>{
+    const controller = new AbortController();
+    const {signal} = controller;
+    setFailed(false);
+    summary(api,signal).then(result=>{
+      if (!signal.aborted) setData(result);
+    }).catch(()=>{ if (!signal.aborted) setFailed(true); });
+    return ()=>controller.abort();
+  },[api,retry]);
 
-      {/* Dashboard Cards */}
-      <Grid container spacing={3}>
-        {dashboardItems.map((item, index) => (
-          <Grid item xs={12} sm={6} md={3} key={item.title}>
-            <Fade in={true} style={{ transitionDelay: `${index * 100}ms` }}>
-              <Card
-                sx={{
-                  height: "100%",
-                  borderRadius: 3,
-                  transition: "all 0.3s ease",
-                  overflow: "hidden",
-                  "&:hover": {
-                    transform: "translateY(-8px)",
-                    boxShadow: "0 12px 40px rgba(0,0,0,0.15)",
-                  },
-                }}
-              >
-                {/* Gradient Header */}
-                <Box
-                  sx={{
-                    background: item.bgColor,
-                    p: 3,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <item.icon sx={{ fontSize: 48, color: "white" }} />
-                </Box>
+  return <>
+    <h1>Property overview</h1>
+    {failed ? <Alert severity="error" action={<Button variant="text" onClick={()=>setRetry(v=>v+1)}>Retry</Button>}>
+      Couldn't load property totals. You can still open individual sections.
+    </Alert> : !data ? <LinearProgress aria-label="Loading property totals"/> :
+      <div className="tour-stats property-metrics">
+        {data.stats.map(([label,value,path,Icon])=>
+          <Link key={label} to={base+"/"+path}>
+            <span>{label}<Icon fontSize="small"/></span><strong>{value}</strong>
+          </Link>)}
+      </div>}
+    <h2>{demo ? "Try both sides of a booking" : "Quick actions"}</h2>
+    <div className="tour-stats">
+      <Link to={base+"/rooms"}>Manage rooms <ArrowForward/><p>Set nightly rates and guest capacity.</p></Link>
+      {demo ? <Link to="/demo/hotels">Book as a guest <ArrowForward/><p>Choose a stay with a sample guest profile.</p></Link>
+        : <Link to={base+"/packages"}>Manage packages <ArrowForward/><p>Review offers, discounts and stay lengths.</p></Link>}
+      <Link to={base+"/inventory"}>Check inventory <ArrowForward/><p>Review availability and adjust nightly limits.</p></Link>
+    </div>
+    {data && <>
+      <div className="property-heading"><h2>Recent bookings</h2><Link to={base+"/bookings"}>View all →</Link></div>
+      {!data.recent.length ? <p>No reservations yet.</p> : <div className="property-list">
+        {data.recent.map(b=><Link key={b.id} to={base+"/bookings"}>
+          <span><small>#{b.id} · {b.room_name}</small><b>{b.hotel_name}</b></span>
+          <span>{b.check_in} → {b.check_out}</span>
+          <span className="property-status" data-status={b.status}>{b.status}</span>
+          <strong>{money(b.total_price)}</strong>
+        </Link>)}
+      </div>}
+    </>}
+  </>;
+}
 
-                <CardContent sx={{ p: 3 }}>
-                  <Typography variant="h6" fontWeight={600} gutterBottom>
-                    {item.title}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2, minHeight: 40 }}>
-                    {item.description}
-                  </Typography>
-                  <Button
-                    component={RouterLink}
-                    to={item.link}
-                    variant="contained"
-                    fullWidth
-                    endIcon={<ArrowForwardIcon />}
-                    sx={{
-                      borderRadius: 2,
-                      py: 1,
-                      textTransform: "none",
-                      fontWeight: 600,
-                    }}
-                  >
-                    Open
-                  </Button>
-                </CardContent>
-              </Card>
-            </Fade>
-          </Grid>
-        ))}
-      </Grid>
-    </Box>
-  );
-};
-
-export default AdminDashboard;
-
+export default function AdminDashboard({demo=false}) {
+  const base = demo ? "/demo/admin" : "/admin-ui";
+  const api = demo ? demoApi : liveApi;
+  return <main className="rw-wrap tour-content property">
+    <nav className="tour-tabs" aria-label="Property management">
+      <NavLink end to={base}>Overview</NavLink>
+      {Object.keys(sections).map(label=><NavLink key={label} to={base+"/"+label.toLowerCase()}>{label}</NavLink>)}
+    </nav>
+    <Routes>
+      <Route index element={<Overview api={api} base={base} demo={demo}/>}/>
+      {Object.entries(sections).map(([label,Page])=>
+        <Route key={label} path={label.toLowerCase()} element={<Page api={api}/>}/>)}
+      <Route path="*" element={<Navigate replace to={base}/>}/>
+    </Routes>
+  </main>;
+}

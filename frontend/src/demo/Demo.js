@@ -1,53 +1,10 @@
 import Nav from "../components/Navbar";
 import React, {useEffect, useState} from "react";
-import {Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
+import {Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
 import Hotels, {StaySearch, fromQuery} from "../pages/Hotels";
-import AdminHotels from "../pages/AdminHotels";
-import AdminRooms from "../pages/AdminRooms";
-import AdminPackages from "../pages/AdminPackages";
-import AdminInventory from "../pages/AdminInventory";
-import AdminBookings from "../pages/AdminBookings";
+import AdminDashboard from "../pages/AdminDashboard";
 import {readTour, clearTour, touchTour, lifetime, demoApi, fits, nights, reserve, money, dealPrice} from "./store";
 import "./demo.css";
-
-const sections = {Hotels:AdminHotels, Rooms:AdminRooms, Packages:AdminPackages, Inventory:AdminInventory, Bookings:AdminBookings};
-
-function Overview() {
-  const db = readTour();
-  const confirmed = db.bookings.filter(b=>b.status==="confirmed");
-  return <>
-    <h1>Property overview</h1>
-    <div className="tour-stats">
-      {[[db.hotels.length,"Hotels"],[db.rooms.length,"Room types"],[confirmed.length,"Confirmed stays"],
-        [money(confirmed.reduce((sum,b)=>sum+b.total_price,0)),"Booked value"]].map(([value,label])=>
-        <div key={label}>{label}<strong>{value}</strong></div>)}
-    </div>
-    <h2>Try both sides of a booking</h2>
-    <div className="tour-stats">
-      <Link to="rooms">01 · Add a room →<p>Set the nightly rate and capacity for a hotel.</p></Link>
-      <Link to="/demo/hotels">02 · Book as a guest →<p>Choose a stay and confirm with a sample profile.</p></Link>
-      <Link to="inventory">03 · Check inventory →<p>Inspect availability for each night of the stay.</p></Link>
-    </div>
-    <h2>Recent bookings</h2>
-    <BookingList rows={db.bookings.slice(0,3)}/>
-    <Link to="bookings">Manage all bookings →</Link>
-  </>;
-}
-
-function Admin() {
-  return <main className="rw-wrap tour-content">
-    <nav className="tour-tabs" aria-label="Property management">
-      <NavLink end to="/demo/admin">Overview</NavLink>
-      {Object.keys(sections).map(label=><NavLink key={label} to={"/demo/admin/"+label.toLowerCase()}>{label}</NavLink>)}
-    </nav>
-    <Routes>
-      <Route index element={<Overview/>}/>
-      {Object.entries(sections).map(([label,Page])=>
-        <Route key={label} path={label.toLowerCase()} element={<Page api={demoApi}/>}/>)}
-      <Route path="*" element={<Navigate replace to="/demo/admin"/>}/>
-    </Routes>
-  </main>;
-}
 
 function BookingList({rows,cancel}) {
   return rows.map(b=><article className="tour-row" key={b.id}>
@@ -168,7 +125,7 @@ export default function Demo() {
       <Route path="hotels" element={<Hotels demo/>}/>
       <Route path="stays/:id" element={<Stay/>}/>
       <Route path="bookings" element={<Bookings/>}/>
-      <Route path="admin/*" element={<Admin/>}/>
+      <Route path="admin/*" element={<AdminDashboard demo/>}/>
       <Route path="*" element={<Navigate replace to="/demo"/>}/>
     </Routes>
   </div>;

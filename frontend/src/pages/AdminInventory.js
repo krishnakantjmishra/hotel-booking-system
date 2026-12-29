@@ -215,10 +215,10 @@ const AdminInventory = ({ api = liveApi }) => {
   return (
     <Box>
       {/* Header */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 3 }}>
         <Box>
           <Typography variant="h4" fontWeight={700} gutterBottom>
-            Inventory Management
+            Inventory
           </Typography>
           {lastUpdated && (
             <Typography variant="body2" color="text.secondary">
@@ -245,7 +245,7 @@ const AdminInventory = ({ api = liveApi }) => {
       {/* Bulk Update Section */}
       <Paper sx={{ p: 3, mb: 4, borderRadius: 3, bgcolor: "#f8f9fa" }}>
         <Typography variant="h6" fontWeight={600} gutterBottom color="primary">
-          📅 Bulk Update (Date Range)
+          Update a date range
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Set inventory for multiple dates at once (max 60 days)
@@ -351,7 +351,7 @@ const AdminInventory = ({ api = liveApi }) => {
       {/* Selection Form */}
       <Paper sx={{ p: 3, mb: 4, borderRadius: 3 }}>
         <Typography variant="h6" fontWeight={600} gutterBottom>
-          Update Single Date
+          Update a single date
         </Typography>
         <Divider sx={{ mb: 3 }} />
         <Grid container spacing={3} alignItems="center">
@@ -489,20 +489,20 @@ const AdminInventory = ({ api = liveApi }) => {
       )}
 
       {/* 60-Day Availability Matrix */}
-      <Paper sx={{ p: 4, borderRadius: 5, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', bgcolor: 'background.paper', overflow: 'hidden' }}>
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+      <Paper sx={{ p: {xs: 2, sm: 3}, borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', bgcolor: 'background.paper', overflow: 'hidden' }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 3 }}>
           <Box>
             <Typography variant="h5" fontWeight={800} color="text.primary">
-              Availability Hub
+              Availability calendar
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Managing inventory for the next 60 days
+              Next 60 days · Select a date to edit
             </Typography>
           </Box>
-          <Box display="flex" gap={2}>
+          <Box display="flex" gap={1} flexWrap="wrap">
             <Chip
               icon={<Box sx={{ width: 10, height: 10, bgcolor: "#4caf50", borderRadius: "50%" }} />}
-              label="Optimal Availability"
+              label="Available"
               variant="outlined"
               size="small"
               sx={{ fontWeight: 600 }}
@@ -530,7 +530,7 @@ const AdminInventory = ({ api = liveApi }) => {
             <TableHead>
               {/* Month Header Row */}
               <TableRow>
-                <TableCell sx={{ minWidth: 200, position: "sticky", left: 0, bgcolor: "#f8f9fa", zIndex: 3, borderBottom: '2px solid #ddd' }} />
+                <TableCell sx={{ minWidth: {xs: 112, sm: 200}, position: "sticky", left: 0, bgcolor: "#f8f9fa", zIndex: 3, borderBottom: '2px solid #ddd' }} />
                 {(() => {
                   const months = [];
                   let currentMonth = -1;
@@ -625,12 +625,12 @@ const AdminInventory = ({ api = liveApi }) => {
                         bgcolor: "white",
                         zIndex: 2,
                         borderRight: "2px solid #eee",
-                        fontSize: '0.85rem'
+                        fontSize: '0.85rem', maxWidth: {xs: 125, sm: 220}, overflowWrap: "anywhere"
                       }}
                     >
                       {room.room_name}
                       <Typography variant="caption" display="block" color="primary" fontWeight={600}>
-                        {room.hotel_name.split(' ')[0]}
+                        {room.hotel_name || "—"}
                       </Typography>
                     </TableCell>
                     {roomRow.map((cell, idx) => (

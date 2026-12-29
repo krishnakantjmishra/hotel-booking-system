@@ -145,7 +145,7 @@ const AdminBookings = ({ api = liveApi }) => {
                 <Stack spacing={3} mb={4}>
                     <Box>
                         <Typography variant="h4" fontWeight={700} gutterBottom>
-                            Global Booking Management
+                            Bookings
                         </Typography>
                         <Typography color="text.secondary" variant="body1">
                             View and manage every reservation in the system
@@ -155,7 +155,7 @@ const AdminBookings = ({ api = liveApi }) => {
                     <TextField
                         fullWidth
                         variant="outlined"
-                        placeholder="Search by Guest Name, Email, Hotel, or Booking ID..."
+                        placeholder="Guest, email, hotel or booking ID"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         InputProps={{

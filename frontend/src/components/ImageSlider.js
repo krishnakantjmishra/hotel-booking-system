@@ -21,7 +21,7 @@ const ImageSlider = ({ images, height = 200, altText = "Image", showPlaceholder 
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    background: "linear-gradient(135deg, #42a5f5 0%, #1976d2 100%)",
+                    background: "linear-gradient(135deg, #70aba3 0%, #115750 100%)",
                 }}
             >
                 <HotelIcon sx={{ fontSize: height / 2, color: "white", opacity: 0.3 }} />

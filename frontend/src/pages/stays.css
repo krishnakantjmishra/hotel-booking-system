@@ -1,5 +1,5 @@
 /* Shared catalogue and tour surfaces */
-.rw, .rw-nav, .rw-demo { --ink:#112f35; --teal:#066c63; --muted:#52696c; --line:#dbe4e3; color:var(--ink); font-family:Inter, "Segoe UI", Arial, sans-serif; }
+.rw, .rw-nav, .rw-demo, .rw-live { --ink:#112f35; --teal:#066c63; --muted:#52696c; --line:#dbe4e3; color:var(--ink); font-family:Inter, "Segoe UI", Arial, sans-serif; }
 .rw, .rw-demo { background:#fcfcfa; min-height:100vh; }
 .rw-wrap { width:min(92%,1300px); margin-inline:auto; }
 .rw a,.rw-nav a,.rw-demo a { color:inherit; text-decoration:none; }
@@ -151,4 +151,19 @@
 @media(max-width:360px){
  .rw-nav .rw-brand svg {display:none}
  .rw-account {gap:8px}
+}
+
+.rw-live {min-height:100vh;background:#fcfcfa}
+.rw-live>.rw-nav {border-bottom:1px solid var(--line)}
+.guest-content {padding:32px 0 72px;max-width:1150px}
+.guest-content .account-panel {border-radius:22px;box-shadow:0 12px 40px #1437310c}
+.account-panel:before {content:"";display:block;width:42px;height:4px;margin:0 auto 20px;background:#de9c46;border-radius:4px}
+.rw-live .MuiTypography-h4,.rw-demo .MuiTypography-h4 {font-weight:500;line-height:1.15}
+.rw-live .MuiCard-root,.rw-demo .MuiCard-root {box-shadow:0 3px 12px #15383408;border-radius:18px}
+.rw-live .MuiCard-root:hover,.rw-demo .MuiCard-root:hover {border-color:#afcac4}
+.rw-live .MuiTableContainer-root,.rw-demo .MuiTableContainer-root {max-width:100%;overflow:auto}
+@media(max-width:650px){
+ .guest-content {padding:18px 0 48px}
+ .rw-live .rw-nav:has(a[href="/admin-ui"]) {display:flex;flex-direction:row;align-items:center}
+ .rw-live .rw-nav:has(a[href="/admin-ui"]) nav svg {display:none}
 }

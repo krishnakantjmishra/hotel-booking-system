@@ -184,7 +184,7 @@ const AdminPackages = ({ api = liveApi }) => {
                 }}
             >
                 <Typography variant="h4" fontWeight={700}>
-                    Packages Management
+                    Packages
                 </Typography>
                 {!showForm && (
                     <Button

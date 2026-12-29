@@ -116,9 +116,9 @@ const AdminHotels = ({ api = liveApi }) => {
   return (
     <Box>
       {/* Header */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 3 }}>
         <Typography variant="h4" fontWeight={700}>
-          Hotels Management
+          Hotels
         </Typography>
         {!showForm && (
           <Button

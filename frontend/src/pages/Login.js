@@ -64,13 +64,9 @@ const Login = () => {
     <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
       <Fade in={true} timeout={600}>
         <Paper
-          elevation={8}
+          className="account-panel"
           sx={{
-            p: 4,
-            width: "100%",
-            maxWidth: 480,
-            borderRadius: 4,
-            background: "linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%)",
+            p: {xs: 3, sm: 4}, width: "100%", maxWidth: 480,
           }}
         >
           <Box textAlign="center" mb={3}>

@@ -139,9 +139,9 @@ const AdminRooms = ({ api = liveApi }) => {
   return (
     <Box>
       {/* Header */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 3 }}>
         <Typography variant="h4" fontWeight={700}>
-          Rooms Management
+          Rooms
         </Typography>
         {!showForm && (
           <Button
@@ -317,7 +317,6 @@ const AdminRooms = ({ api = liveApi }) => {
                         </Box>
                         <Box sx={{ display: "flex", gap: 1, mt: 1 }}>
                           <Chip
-                            icon={<CurrencyRupeeIcon />}
                             label={`₹${room.price_per_night || 0}/night`}
                             size="small"
                             color="primary"
@@ -338,9 +337,7 @@ const AdminRooms = ({ api = liveApi }) => {
                         </Box>
                       </Grid>
                       <Grid item xs={12} md={5}>
-                        <Typography variant="body2" color="text.secondary">
-                          Management for room type: {room.room_name} at {room.hotel_name || getHotelName(room.hotel)}.
-                        </Typography>
+
                       </Grid>
                       <Grid item xs={12} md={3}>
                         <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
