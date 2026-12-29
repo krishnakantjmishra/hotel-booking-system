@@ -1,3 +1,4 @@
+import { dateAt } from "../demo/store";
 import React, { useEffect, useState, useRef } from "react";
 import {
   Box,
@@ -26,11 +27,11 @@ import BedIcon from "@mui/icons-material/Bed";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import SaveIcon from "@mui/icons-material/Save";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import api from "../api/axios";
+import liveApi from "../api/axios";
 
-const AdminInventory = () => {
+const AdminInventory = ({ api = liveApi }) => {
   // Get today's date in YYYY-MM-DD format
-  const today = new Date().toISOString().split('T')[0];
+  const today = dateAt();
 
   const [inventories, setInventories] = useState([]);
   const [lastUpdated, setLastUpdated] = useState(null);
@@ -57,15 +58,11 @@ const AdminInventory = () => {
     }
   }, [error, success]);
 
-  const fetchInventories = async () => {
+  const fetchInventories = React.useCallback(async () => {
     try {
       // Fetch next 60 days of inventory for Matrix View
-      const today = new Date();
-      const next60 = new Date();
-      next60.setDate(today.getDate() + 60);
-
-      const dateFrom = today.toISOString().split('T')[0];
-      const dateTo = next60.toISOString().split('T')[0];
+      const dateFrom = dateAt();
+      const dateTo = dateAt(59);
 
       const res = await api.get("/admin-api/inventory/", {
         params: {
@@ -79,18 +76,18 @@ const AdminInventory = () => {
     } catch (err) {
       console.error("Failed to load inventories", err.response?.data || err.message);
     }
-  };
+  }, [api]);
 
-  const fetchRooms = async () => {
+  const fetchRooms = React.useCallback(async () => {
     try {
       const res = await api.get("/admin-api/rooms/");
       setRooms(res.data.results || res.data);
     } catch (err) {
       console.error("Failed to load rooms", err.response?.data || err.message);
     }
-  };
+  }, [api]);
 
-  const fetchRoomInventories = async (roomId) => {
+  const fetchRoomInventories = React.useCallback(async (roomId) => {
     if (!roomId) return setRoomInventories([]);
     try {
       const res = await api.get("/admin-api/inventory/", { params: { room_id: roomId, ordering: 'date' } });
@@ -98,9 +95,9 @@ const AdminInventory = () => {
     } catch (err) {
       console.error("Failed to load room inventories", err.response?.data || err.message);
     }
-  };
+  }, [api]);
 
-  useEffect(() => { fetchInventories(); fetchRooms(); }, []);
+  useEffect(() => { fetchInventories(); fetchRooms(); }, [fetchInventories, fetchRooms]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -108,7 +105,7 @@ const AdminInventory = () => {
       if (selectedRoom) fetchRoomInventories(selectedRoom);
     }, 10000);
     return () => clearInterval(id);
-  }, [selectedRoom]);
+  }, [selectedRoom, fetchInventories, fetchRoomInventories]);
 
   const handleRoomChange = (e) => {
     setSelectedRoom(e.target.value);
@@ -150,11 +147,11 @@ const AdminInventory = () => {
     setError("");
     setSuccess("");
     try {
-      if (currentInventory) {
+      if (currentInventory?.id) {
         const newTotal = currentInventory.booked_rooms + Number(availableValue);
         await api.patch(`/admin-api/inventory/${currentInventory.id}/`, { total_rooms: newTotal });
       } else {
-        await api.post(`/admin-api/inventory/`, { room: selectedRoom, date: selectedDate, total_rooms: Number(availableValue), booked_rooms: 0 });
+        await api.post(`/admin-api/inventory/`, { room: selectedRoom, date: selectedDate, total_rooms: Number(availableValue) + (currentInventory?.booked_rooms || 0), booked_rooms: currentInventory?.booked_rooms || 0 });
       }
       setSuccess("Inventory saved successfully!");
       fetchInventories();
@@ -461,7 +458,7 @@ const AdminInventory = () => {
                 <TableBody>
                   {roomInventories.map(inv => (
                     <TableRow
-                      key={inv.id}
+                      key={inv.id ?? inv.date}
                       hover
                       selected={selectedDate === inv.date}
                       onClick={() => {
@@ -610,7 +607,7 @@ const AdminInventory = () => {
                 const roomRow = Array.from({ length: 60 }).map((_, i) => {
                   const d = new Date();
                   d.setDate(d.getDate() + i);
-                  const dateKey = d.toISOString().split("T")[0];
+                  const dateKey = dateAt(0, d);
                   const inv = inventories.find(x => x.room === room.id && x.date === dateKey);
                   const total = inv ? inv.total_rooms : room.total_rooms;
                   const available = inv ? inv.available_rooms : room.total_rooms;
@@ -684,4 +681,3 @@ const AdminInventory = () => {
 };
 
 export default AdminInventory;
-

@@ -27,10 +27,10 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import PersonIcon from "@mui/icons-material/Person";
 import SearchIcon from "@mui/icons-material/Search";
-import api from "../api/axios";
+import liveApi from "../api/axios";
 import Loader from "../components/Loader";
 
-const AdminBookings = () => {
+const AdminBookings = ({ api = liveApi }) => {
     const [bookings, setBookings] = useState([]);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
@@ -39,11 +39,7 @@ const AdminBookings = () => {
     const [cancelling, setCancelling] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
 
-    useEffect(() => {
-        fetchBookings();
-    }, []);
-
-    const fetchBookings = async () => {
+    const fetchBookings = React.useCallback(async () => {
         try {
             setLoading(true);
             setError("");
@@ -60,7 +56,9 @@ const AdminBookings = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [api]);
+
+    useEffect(() => { fetchBookings(); }, [fetchBookings]);
 
     const handleCancelClick = (booking) => {
         setSelectedBooking(booking);

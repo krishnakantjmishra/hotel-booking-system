@@ -25,10 +25,10 @@ import StarIcon from "@mui/icons-material/Star";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
-import api from "../api/axios";
+import liveApi from "../api/axios";
 import ImageManager from "../components/ImageManager";
 
-const AdminHotels = () => {
+const AdminHotels = ({ api = liveApi }) => {
   const [hotels, setHotels] = useState([]);
   const [form, setForm] = useState({ name: "", city: "", address: "", rating: "", price_min: "" });
   const [editingId, setEditingId] = useState(null);
@@ -37,7 +37,7 @@ const AdminHotels = () => {
   const [success, setSuccess] = useState("");
   const [expandedHotel, setExpandedHotel] = useState(null);
 
-  const fetchHotels = async () => {
+  const fetchHotels = React.useCallback(async () => {
     try {
       const res = await api.get("/admin-api/hotels/");
       setHotels(res.data.results || res.data);
@@ -45,9 +45,9 @@ const AdminHotels = () => {
       console.error("Failed to load hotels", err);
       setError("Failed to load hotels");
     }
-  };
+  }, [api]);
 
-  useEffect(() => { fetchHotels(); }, []);
+  useEffect(() => { fetchHotels(); }, [fetchHotels]);
 
   const handleChange = (e) => setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
@@ -341,7 +341,7 @@ const AdminHotels = () => {
 
                     <Collapse in={expandedHotel === hotel.id}>
                       <Box sx={{ mt: 3, pt: 2, borderTop: "1px solid #eee" }}>
-                        <ImageManager type="hotel" id={hotel.id} onUpdate={fetchHotels} />
+                        <ImageManager api={api} type="hotel" id={hotel.id} onUpdate={fetchHotels} />
                       </Box>
                     </Collapse>
                   </CardContent>
@@ -356,5 +356,3 @@ const AdminHotels = () => {
 };
 
 export default AdminHotels;
-
-

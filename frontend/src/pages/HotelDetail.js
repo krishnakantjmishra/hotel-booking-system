@@ -1,3 +1,5 @@
+import { fromQuery } from "./Hotels";
+import { useSearchParams } from "react-router-dom";
 import React, { useEffect, useState, useContext, useCallback } from "react";
 import {
   Alert,
@@ -41,31 +43,11 @@ const HotelDetail = () => {
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [selectedPackage, setSelectedPackage] = useState(null);
 
-  // Get today and tomorrow as default dates
-  const today = new Date();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-
-  const formatDate = (date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
-  const [searchParams, setSearchParams] = useState({
-    check_in: formatDate(today),
-    check_out: formatDate(tomorrow),
-    adults: 1,
-    children: 0,
-  });
-
+  const [query] = useSearchParams();
+  const [searchParams, setSearchParams] = useState(() => ({...fromQuery(query), children: 0}));
   const [booking, setBooking] = useState({
-    check_in: formatDate(today),
-    check_out: formatDate(tomorrow),
-    guests: 1,
-    adults: 1,
-    children: 0,
+    ...searchParams,
+    guests: searchParams.adults,
     email: user?.email || "",
     full_name: user?.username || "",
   });
@@ -127,7 +109,7 @@ const HotelDetail = () => {
   const handleBooking = (room, pkg) => {
     setSelectedRoom(room);
     setSelectedPackage(pkg);
-    setBooking(prev => ({ ...prev, adults: 1, children: 0 }));
+    setBooking(prev => ({ ...prev, ...searchParams }));
     setOpenDialog(true);
   };
 

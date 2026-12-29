@@ -54,7 +54,8 @@ api.interceptors.request.use((config) => {
   const isPublicApi = !isAdminApi && publicApiPatterns.some((pat) => normalizedUrl.startsWith(pat));
 
   // Specific check for admin bookings which should NOT be public
-  const isBookingAdmin = normalizedUrl.includes('/bookings/admin/');
+  const isBookingAdmin = normalizedUrl.includes('/bookings/admin/') ||
+    /^\/api\/v1\/bookings\/\d+\/cancel\//.test(normalizedUrl);
 
   const isAuthFree = (isAuthEndpoint || isPublicApi) && !isBookingAdmin;
 
@@ -66,7 +67,6 @@ api.interceptors.request.use((config) => {
     if (emailToken && normalizedUrl.includes('/bookings')) {
       // Use a custom auth scheme for email sessions
       config.headers.Authorization = `EmailToken ${emailToken}`;
-      config.headers['X-Email-Token'] = emailToken;
     } else {
       delete config.headers.Authorization;
     }

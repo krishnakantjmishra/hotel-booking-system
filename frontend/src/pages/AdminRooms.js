@@ -29,10 +29,10 @@ import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 import MeetingRoomIcon from "@mui/icons-material/MeetingRoom";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
-import api from "../api/axios";
+import liveApi from "../api/axios";
 import ImageManager from "../components/ImageManager";
 
-const AdminRooms = () => {
+const AdminRooms = ({ api = liveApi }) => {
   const [rooms, setRooms] = useState([]);
   const [hotels, setHotels] = useState([]);
   const [form, setForm] = useState({ hotel: "", room_name: "", price_per_night: "", total_rooms: "1", max_adults: "2", max_children: "1" });
@@ -42,7 +42,7 @@ const AdminRooms = () => {
   const [success, setSuccess] = useState("");
   const [expandedRoom, setExpandedRoom] = useState(null);
 
-  const fetchRooms = async () => {
+  const fetchRooms = React.useCallback(async () => {
     try {
       const res = await api.get("/admin-api/rooms/");
       setRooms(res.data.results || res.data);
@@ -50,18 +50,18 @@ const AdminRooms = () => {
       console.error("Failed to load rooms", err);
       setError("Failed to load rooms");
     }
-  };
+  }, [api]);
 
-  const fetchHotels = async () => {
+  const fetchHotels = React.useCallback(async () => {
     try {
       const res = await api.get("/v1/hotels/");
       setHotels(res.data.results || res.data);
     } catch (err) {
       console.error("Failed to load hotels", err);
     }
-  };
+  }, [api]);
 
-  useEffect(() => { fetchRooms(); fetchHotels(); }, []);
+  useEffect(() => { fetchRooms(); fetchHotels(); }, [fetchRooms, fetchHotels]);
 
   const handleChange = (e) => setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
@@ -375,7 +375,7 @@ const AdminRooms = () => {
 
                     <Collapse in={expandedRoom === room.id}>
                       <Box sx={{ mt: 3, pt: 2, borderTop: "1px solid #eee" }}>
-                        <ImageManager type="room" id={room.id} onUpdate={fetchRooms} />
+                        <ImageManager api={api} type="room" id={room.id} onUpdate={fetchRooms} />
                       </Box>
                     </Collapse>
                   </CardContent>
@@ -390,5 +390,3 @@ const AdminRooms = () => {
 };
 
 export default AdminRooms;
-
-

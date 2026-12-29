@@ -1,5 +1,6 @@
+import Demo from "./demo/Demo";
 import React, { useEffect, useContext } from "react";
-import { BrowserRouter as Router, Routes, Route, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate, useNavigate } from "react-router-dom";
 import { AuthContext } from "./context/AuthContext";
 import { CssBaseline, ThemeProvider, Container, Box, createTheme } from "@mui/material";
 import { AuthProvider } from "./context/AuthContext";
@@ -175,12 +176,24 @@ const theme = createTheme({
   },
 });
 
-const App = () => {
+const App = () => (
+  <ThemeProvider theme={theme}>
+    <CssBaseline />
+    <Router>
+      <Routes>
+        <Route path="/demo/*" element={<Demo />} />
+        <Route path="/*" element={<AuthProvider><LiveSite /></AuthProvider>} />
+      </Routes>
+    </Router>
+  </ThemeProvider>
+);
+
+function LiveSite() {
+  const { pathname } = useLocation();
+  if (["/", "/hotels", "/hotels/"].includes(pathname)) {
+    return <><AuthEventListener /><NonAdminRoute><Hotels /></NonAdminRoute></>;
+  }
   return (
-    <AuthProvider>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <Router>
           <Box
             sx={{
               minHeight: "100vh",
@@ -194,22 +207,11 @@ const App = () => {
             <Container maxWidth="lg">
               <Box pt={4} pb={6}>
                 <Routes>
-                  <Route path="/" element={
-                    <NonAdminRoute>
-                      <Hotels />
-                    </NonAdminRoute>
-                  } />
+
                   <Route path="/login" element={<Login />} />
                   <Route path="/admin-login" element={<AdminLogin />} />
                   <Route path="/register" element={<Register />} />
-                  <Route
-                    path="/hotels"
-                    element={
-                      <NonAdminRoute>
-                        <Hotels />
-                      </NonAdminRoute>
-                    }
-                  />
+
                   <Route
                     path="/hotels/:id"
                     element={
@@ -272,14 +274,12 @@ const App = () => {
                       </AdminRoute>
                     }
                   />
-                  <Route path="*" element={<NonAdminRoute><Hotels /></NonAdminRoute>} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Box>
             </Container>
           </Box>
-        </Router>
-      </ThemeProvider>
-    </AuthProvider>
+
   );
 };
 

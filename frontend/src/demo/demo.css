@@ -1,0 +1,25 @@
+.tour-bar {background:#10373b;color:white;font-size:14px}
+.tour-bar>div,.tour-tabs,.tour-row,.tour-stats {display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.tour-bar>div {padding:13px 0}
+.tour-bar span {margin-right:auto}
+.tour-bar a,.tour-bar button {color:white;text-decoration:underline}
+.tour-content {padding:32px 0 80px;max-width:1150px}
+.tour-content h1 {font:500 clamp(34px,5vw,54px) Georgia;margin:24px 0 10px}
+.tour-content h2 {margin-top:32px}
+.tour-content a,.tour-row button {color:var(--teal);font-weight:600}
+.tour-tabs {gap:6px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:25px}
+.tour-tabs a {padding:9px 14px;text-decoration:none;border-radius:12px}
+.tour-tabs a.active,.tour-content .tour-action {background:var(--teal);color:white}
+.tour-content .tour-action {display:inline-block;padding:11px 18px;border-radius:10px;margin-top:10px;text-decoration:none}
+.tour-content .tour-action:hover,.tour-tabs a:hover {background:#15393c;color:white}
+.tour-stats {align-items:stretch;gap:12px}
+.tour-stats>*,.tour-row {padding:22px;border:1px solid var(--line);border-radius:18px;background:white;overflow-wrap:anywhere}
+.tour-stats>* {flex:1 1 180px;text-decoration:none}
+.tour-stats strong {display:block;font:500 32px Georgia;margin-top:8px}
+.tour-stats p {color:var(--muted);font-weight:400;margin-bottom:0}
+.tour-row {margin:16px 0}
+.tour-row>div {flex:1 1 260px;min-width:0}
+.tour-row img {width:min(100%,330px);aspect-ratio:1.65;object-fit:cover;border-radius:12px}
+.tour-row h3 {margin:4px 0;font:600 23px Georgia}
+.tour-row small {color:var(--teal);letter-spacing:1px}
+@media(max-width:650px){.tour-row img{width:100%}.tour-tabs a{padding:6px 10px}.tour-content{padding-top:16px}.tour-bar>div{gap:10px 20px}}

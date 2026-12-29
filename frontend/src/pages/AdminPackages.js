@@ -31,9 +31,9 @@ import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
-import api from "../api/axios";
+import liveApi from "../api/axios";
 
-const AdminPackages = () => {
+const AdminPackages = ({ api = liveApi }) => {
     const [packages, setPackages] = useState([]);
     const [rooms, setRooms] = useState([]);
     const [form, setForm] = useState({
@@ -51,7 +51,7 @@ const AdminPackages = () => {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
-    const fetchPackages = async () => {
+    const fetchPackages = React.useCallback(async () => {
         try {
             const res = await api.get("/admin-api/packages/");
             setPackages(res.data.results || res.data);
@@ -59,21 +59,21 @@ const AdminPackages = () => {
             console.error("Failed to load packages", err);
             setError("Failed to load packages");
         }
-    };
+    }, [api]);
 
-    const fetchRooms = async () => {
+    const fetchRooms = React.useCallback(async () => {
         try {
             const res = await api.get("/admin-api/rooms/");
             setRooms(res.data.results || res.data);
         } catch (err) {
             console.error("Failed to load rooms", err);
         }
-    };
+    }, [api]);
 
     useEffect(() => {
         fetchPackages();
         fetchRooms();
-    }, []);
+    }, [fetchPackages, fetchRooms]);
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;

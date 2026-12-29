@@ -16,9 +16,9 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
-import api from '../api/axios';
+import liveApi from '../api/axios';
 
-const ImageManager = ({ type, id, onUpdate }) => {
+const ImageManager = ({ type, id, onUpdate, api = liveApi }) => {
     const [images, setImages] = useState([]);
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
@@ -44,7 +44,7 @@ const ImageManager = ({ type, id, onUpdate }) => {
         } finally {
             setLoading(false);
         }
-    }, [endpoint]);
+    }, [endpoint, api]);
 
     useEffect(() => {
         if (id) fetchImages();
